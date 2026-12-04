@@ -92,6 +92,7 @@ import { BackgroundRemoverTool } from "@/components/tools/BackgroundRemoverTool"
 import { PdfToImageTool } from "@/components/tools/PdfToImageTool";
 import { ImageCompressKbTool } from "@/components/tools/ImageCompressKbTool";
 import { PdfWatermarkTool } from "@/components/tools/PdfWatermarkTool";
+import { getConversion } from "@/lib/tools-registry-conversions";
 import { ComparisonTable } from "@/components/tools/ComparisonTable";
 import { AdBanner } from "@/components/ads/AdBanner";
 import { EmbedWidgetModal } from "@/components/tools/EmbedWidgetModal";
@@ -295,8 +296,16 @@ export const ToolPageClient: React.FC<ToolPageClientProps> = ({ tool }) => {
         return <BackgroundRemoverTool />;
       case "heic-to-jpg":
         return <HeicToJpgTool />;
-      default:
+      default: {
+        // Dedicated format-pair pages reuse an engine with the target preselected
+        const conv = getConversion(tool.id);
+        if (conv?.engine === "image") return <ImageConvertTool defaultFormat={conv.format as "image/webp" | "image/png" | "image/jpeg"} />;
+        if (conv?.engine === "audio") return <AudioConvertTool defaultFormat={conv.format as "mp3" | "wav"} />;
+        if (conv?.engine === "video-audio") return <VideoToAudioTool />;
+        if (conv?.engine === "pdf-image") return <PdfToImageTool defaultFormat="image/png" />;
+        if (conv?.engine === "image-pdf") return <ImageToPdfTool />;
         return <div>Tool in development.</div>;
+      }
     }
   };
 

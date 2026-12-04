@@ -7,9 +7,9 @@ import { formatBytes, sanitizeFileName } from "@/lib/security-guard";
 import { AdBanner } from "../ads/AdBanner";
 import { Music, Download, CheckCircle2, Loader2, RefreshCw, Volume2 } from "lucide-react";
 
-export const AudioConvertTool: React.FC = () => {
+export const AudioConvertTool: React.FC<{ defaultFormat?: "mp3" | "wav" }> = ({ defaultFormat = "mp3" }) => {
   const [file, setFile] = useState<File | null>(null);
-  const [targetFormat, setTargetFormat] = useState<"mp3" | "wav">("mp3");
+  const [targetFormat, setTargetFormat] = useState<"mp3" | "wav">(defaultFormat);
   const [bitrate, setBitrate] = useState<128 | 192 | 320>(192);
   const [processing, setProcessing] = useState(false);
   const [progress, setProgress] = useState(0);

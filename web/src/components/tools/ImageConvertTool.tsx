@@ -7,9 +7,9 @@ import { formatBytes, sanitizeFileName } from "@/lib/security-guard";
 import { AdBanner } from "../ads/AdBanner";
 import { RefreshCw, Download, CheckCircle2, Loader2, Image as ImageIcon } from "lucide-react";
 
-export const ImageConvertTool: React.FC = () => {
+export const ImageConvertTool: React.FC<{ defaultFormat?: "image/webp" | "image/png" | "image/jpeg" }> = ({ defaultFormat = "image/webp" }) => {
   const [file, setFile] = useState<File | null>(null);
-  const [targetFormat, setTargetFormat] = useState<"image/webp" | "image/png" | "image/jpeg">("image/webp");
+  const [targetFormat, setTargetFormat] = useState<"image/webp" | "image/png" | "image/jpeg">(defaultFormat);
   const [quality, setQuality] = useState<number>(0.9);
   const [processing, setProcessing] = useState(false);
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);

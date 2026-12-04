@@ -194,7 +194,7 @@ function triggerDownload(url: string, name: string) {
   a.remove();
 }
 
-export const PdfToImageTool: React.FC = () => {
+export const PdfToImageTool: React.FC<{ defaultFormat?: PageImageFormat }> = ({ defaultFormat = "image/jpeg" }) => {
   const { language } = useLanguage();
   const s = STRINGS[language] ?? STRINGS.en;
 
@@ -202,7 +202,7 @@ export const PdfToImageTool: React.FC = () => {
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
   const [needsPassword, setNeedsPassword] = useState(false);
   const [password, setPassword] = useState("");
-  const [format, setFormat] = useState<PageImageFormat>("image/jpeg");
+  const [format, setFormat] = useState<PageImageFormat>(defaultFormat);
   const [dpi, setDpi] = useState(150);
   const [quality, setQuality] = useState(0.9);
   const [selection, setSelection] = useState("");
