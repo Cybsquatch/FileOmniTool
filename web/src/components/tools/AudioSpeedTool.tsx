@@ -5,8 +5,110 @@ import { Dropzone } from "./Dropzone";
 import { decodeAudioFile, encodeAudioToWav, encodeAudioToMp3 } from "@/lib/client-engines/audio-engine";
 import { formatBytes, sanitizeFileName } from "@/lib/security-guard";
 import { FastForward, Download, CheckCircle2, Loader2, RefreshCw } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    err: "Errore durante il cambio di velocità audio.",
+    drop: "Trascina qui il file audio per velocizzare o rallentare la traccia",
+    change: "Cambia file",
+    speed: "Velocità di riproduzione",
+    output: "Formato di esportazione:",
+    compressed: "MP3 (compresso)",
+    studio: "WAV (qualità studio lossless)",
+    processing: "Elaborazione Web Audio...",
+    apply: "Applica nuova velocità",
+    done: "Audio rielaborato con successo",
+    finalSize: "Dimensione finale",
+    ready: "Pronto per l'ascolto",
+    download: "Scarica file audio",
+    another: "Modifica un altro audio",
+  },
+  en: {
+    err: "Error while changing the audio speed.",
+    drop: "Drop the audio file here to speed up or slow down the track",
+    change: "Change file",
+    speed: "Playback speed",
+    output: "Export format:",
+    compressed: "MP3 (compressed)",
+    studio: "WAV (lossless studio quality)",
+    processing: "Processing with Web Audio...",
+    apply: "Apply new speed",
+    done: "Audio processed successfully",
+    finalSize: "Final size",
+    ready: "Ready to play",
+    download: "Download audio file",
+    another: "Edit another audio file",
+  },
+  es: {
+    err: "Error al cambiar la velocidad del audio.",
+    drop: "Arrastra aquí el archivo de audio para acelerar o ralentizar la pista",
+    change: "Cambiar archivo",
+    speed: "Velocidad de reproducción",
+    output: "Formato de exportación:",
+    compressed: "MP3 (comprimido)",
+    studio: "WAV (calidad de estudio sin pérdida)",
+    processing: "Procesando con Web Audio...",
+    apply: "Aplicar nueva velocidad",
+    done: "Audio procesado con éxito",
+    finalSize: "Tamaño final",
+    ready: "Listo para escuchar",
+    download: "Descargar archivo de audio",
+    another: "Editar otro audio",
+  },
+  fr: {
+    err: "Erreur lors du changement de vitesse audio.",
+    drop: "Déposez ici le fichier audio pour accélérer ou ralentir la piste",
+    change: "Changer de fichier",
+    speed: "Vitesse de lecture",
+    output: "Format d'export :",
+    compressed: "MP3 (compressé)",
+    studio: "WAV (qualité studio sans perte)",
+    processing: "Traitement Web Audio...",
+    apply: "Appliquer la nouvelle vitesse",
+    done: "Audio traité avec succès",
+    finalSize: "Taille finale",
+    ready: "Prêt à écouter",
+    download: "Télécharger le fichier audio",
+    another: "Modifier un autre audio",
+  },
+  de: {
+    err: "Fehler beim Ändern der Audiogeschwindigkeit.",
+    drop: "Audiodatei hierher ziehen, um die Spur zu beschleunigen oder zu verlangsamen",
+    change: "Datei ändern",
+    speed: "Wiedergabegeschwindigkeit",
+    output: "Exportformat:",
+    compressed: "MP3 (komprimiert)",
+    studio: "WAV (verlustfreie Studioqualität)",
+    processing: "Web-Audio-Verarbeitung...",
+    apply: "Neue Geschwindigkeit anwenden",
+    done: "Audio erfolgreich bearbeitet",
+    finalSize: "Endgröße",
+    ready: "Bereit zum Anhören",
+    download: "Audiodatei herunterladen",
+    another: "Weitere Audiodatei bearbeiten",
+  },
+  pt: {
+    err: "Erro ao alterar a velocidade do áudio.",
+    drop: "Arraste aqui o arquivo de áudio para acelerar ou desacelerar a faixa",
+    change: "Trocar arquivo",
+    speed: "Velocidade de reprodução",
+    output: "Formato de exportação:",
+    compressed: "MP3 (comprimido)",
+    studio: "WAV (qualidade de estúdio sem perdas)",
+    processing: "Processando com Web Audio...",
+    apply: "Aplicar nova velocidade",
+    done: "Áudio processado com sucesso",
+    finalSize: "Tamanho final",
+    ready: "Pronto para ouvir",
+    download: "Baixar arquivo de áudio",
+    another: "Editar outro áudio",
+  },
+};
 
 export const AudioSpeedTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [file, setFile] = useState<File | null>(null);
   const [speed, setSpeed] = useState<number>(1.25);
   const [format, setFormat] = useState<"mp3" | "wav">("mp3");
@@ -64,7 +166,7 @@ export const AudioSpeedTool: React.FC = () => {
       setDownloadUrl(url);
       setResultSize(blob.size);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Errore durante il cambio di velocità audio.";
+      const msg = err instanceof Error ? err.message : s.err;
       setError(msg);
     } finally {
       setProcessing(false);
@@ -87,7 +189,7 @@ export const AudioSpeedTool: React.FC = () => {
             <Dropzone
               onFilesSelected={handleFilesSelected}
               accept="audio/*"
-              helperText="Trascina qui il file audio per velocizzare o rallentare la traccia"
+              helperText={s.drop}
             />
           ) : (
             <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -100,14 +202,14 @@ export const AudioSpeedTool: React.FC = () => {
                   onClick={resetAll}
                   className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
                 >
-                  Cambia File
+                  {s.change}
                 </button>
               </div>
 
               {/* Speed Presets */}
               <div className="mt-6">
                 <div className="flex items-center justify-between text-xs font-semibold text-zinc-500">
-                  <span className="uppercase tracking-wider">Velocità di Riproduzione</span>
+                  <span className="uppercase tracking-wider">{s.speed}</span>
                   <span className="font-bold text-emerald-600">{speed}x</span>
                 </div>
 
@@ -142,14 +244,14 @@ export const AudioSpeedTool: React.FC = () => {
               {/* Output format */}
               <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-zinc-500">Formato di esportazione:</span>
+                  <span className="text-xs font-semibold text-zinc-500">{s.output}</span>
                   <select
                     value={format}
                     onChange={(e) => setFormat(e.target.value as "mp3" | "wav")}
                     className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs text-zinc-800 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200"
                   >
-                    <option value="mp3">MP3 (Compresso)</option>
-                    <option value="wav">WAV (Qualità Studio Lossless)</option>
+                    <option value="mp3">{s.compressed}</option>
+                    <option value="wav">{s.studio}</option>
                   </select>
                 </div>
 
@@ -161,12 +263,12 @@ export const AudioSpeedTool: React.FC = () => {
                   {processing ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Elaborazione Web Audio...</span>
+                      <span>{s.processing}</span>
                     </>
                   ) : (
                     <>
                       <FastForward className="h-4 w-4" />
-                      <span>Applica Nuova Velocità</span>
+                      <span>{s.apply}</span>
                     </>
                   )}
                 </button>
@@ -186,10 +288,10 @@ export const AudioSpeedTool: React.FC = () => {
             <CheckCircle2 className="h-6 w-6" />
           </div>
           <h3 className="mt-4 text-xl font-bold text-zinc-900 dark:text-white">
-            Audio Rielaborato con Successo ({speed}x)!
+            {s.done} ({speed}x)!
           </h3>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-            Dimensione finale: {resultSize ? formatBytes(resultSize) : ""} • Pronto per l'ascolto
+            {s.finalSize}: {resultSize ? formatBytes(resultSize) : ""} • {s.ready}
           </p>
 
           <div className="mt-6 flex justify-center">
@@ -203,14 +305,14 @@ export const AudioSpeedTool: React.FC = () => {
               className="flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white shadow-md hover:bg-emerald-500"
             >
               <Download className="h-4 w-4" />
-              <span>Scarica File Audio ({format.toUpperCase()})</span>
+              <span>{s.download} ({format.toUpperCase()})</span>
             </a>
             <button
               onClick={resetAll}
               className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-5 py-3 font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               <RefreshCw className="h-4 w-4" />
-              <span>Modifica un Altro Audio</span>
+              <span>{s.another}</span>
             </button>
           </div>
         </div>

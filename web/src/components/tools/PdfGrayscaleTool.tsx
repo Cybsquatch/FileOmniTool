@@ -5,8 +5,110 @@ import { Dropzone } from "./Dropzone";
 import { PDFDocument, rgb } from "pdf-lib";
 import { formatBytes, sanitizeFileName } from "@/lib/security-guard";
 import { Palette, Download, CheckCircle2, Loader2, RefreshCw } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    err: "Errore durante la conversione in scala di grigi.",
+    drop: "Trascina qui il file PDF da convertire in bianco e nero",
+    change: "Cambia file",
+    mode: "Modalità scala di grigi per la stampa",
+    standard: "Scala di grigi standard",
+    standardHint: "Ideale per documenti d'ufficio, testi e grafici bilanciati",
+    high: "Alto contrasto (stampa eco)",
+    highHint: "Massimizza la leggibilità del testo risparmiando toner/inchiostro",
+    converting: "Conversione in corso...",
+    convert: "Converti in bianco e nero",
+    done: "PDF convertito in scala di grigi!",
+    ready: "Pronto per una stampa economica in bianco e nero • 100% locale",
+    download: "Scarica PDF in scala di grigi",
+    another: "Converti un altro PDF",
+  },
+  en: {
+    err: "Error while converting to grayscale.",
+    drop: "Drop the PDF file to convert to black and white here",
+    change: "Change file",
+    mode: "Grayscale mode for printing",
+    standard: "Standard grayscale",
+    standardHint: "Ideal for office documents, text and balanced charts",
+    high: "High contrast (eco print)",
+    highHint: "Maximizes text readability while saving toner/ink",
+    converting: "Converting...",
+    convert: "Convert to black and white",
+    done: "PDF converted to grayscale!",
+    ready: "Ready for low-cost black and white printing • 100% local",
+    download: "Download grayscale PDF",
+    another: "Convert another PDF",
+  },
+  es: {
+    err: "Error al convertir a escala de grises.",
+    drop: "Arrastra aquí el archivo PDF que quieres pasar a blanco y negro",
+    change: "Cambiar archivo",
+    mode: "Modo escala de grises para impresión",
+    standard: "Escala de grises estándar",
+    standardHint: "Ideal para documentos de oficina, textos y gráficos equilibrados",
+    high: "Alto contraste (impresión eco)",
+    highHint: "Maximiza la legibilidad del texto ahorrando tóner/tinta",
+    converting: "Convirtiendo...",
+    convert: "Convertir a blanco y negro",
+    done: "¡PDF convertido a escala de grises!",
+    ready: "Listo para una impresión económica en blanco y negro • 100% local",
+    download: "Descargar PDF en escala de grises",
+    another: "Convertir otro PDF",
+  },
+  fr: {
+    err: "Erreur lors de la conversion en niveaux de gris.",
+    drop: "Déposez ici le fichier PDF à convertir en noir et blanc",
+    change: "Changer de fichier",
+    mode: "Mode niveaux de gris pour l'impression",
+    standard: "Niveaux de gris standard",
+    standardHint: "Idéal pour les documents de bureau, les textes et les graphiques équilibrés",
+    high: "Contraste élevé (impression éco)",
+    highHint: "Maximise la lisibilité du texte tout en économisant toner/encre",
+    converting: "Conversion en cours...",
+    convert: "Convertir en noir et blanc",
+    done: "PDF converti en niveaux de gris !",
+    ready: "Prêt pour une impression économique en noir et blanc • 100 % local",
+    download: "Télécharger le PDF en niveaux de gris",
+    another: "Convertir un autre PDF",
+  },
+  de: {
+    err: "Fehler bei der Umwandlung in Graustufen.",
+    drop: "PDF-Datei zum Umwandeln in Schwarz-Weiß hierher ziehen",
+    change: "Datei ändern",
+    mode: "Graustufenmodus für den Druck",
+    standard: "Standard-Graustufen",
+    standardHint: "Ideal für Bürodokumente, Texte und ausgewogene Grafiken",
+    high: "Hoher Kontrast (Eco-Druck)",
+    highHint: "Maximiert die Lesbarkeit des Textes und spart Toner/Tinte",
+    converting: "Wird umgewandelt...",
+    convert: "In Schwarz-Weiß umwandeln",
+    done: "PDF in Graustufen umgewandelt!",
+    ready: "Bereit für günstigen Schwarz-Weiß-Druck • 100 % lokal",
+    download: "Graustufen-PDF herunterladen",
+    another: "Weiteres PDF umwandeln",
+  },
+  pt: {
+    err: "Erro ao converter para escala de cinza.",
+    drop: "Arraste aqui o arquivo PDF que deseja converter em preto e branco",
+    change: "Trocar arquivo",
+    mode: "Modo escala de cinza para impressão",
+    standard: "Escala de cinza padrão",
+    standardHint: "Ideal para documentos de escritório, textos e gráficos equilibrados",
+    high: "Alto contraste (impressão econômica)",
+    highHint: "Maximiza a legibilidade do texto economizando toner/tinta",
+    converting: "Convertendo...",
+    convert: "Converter em preto e branco",
+    done: "PDF convertido em escala de cinza!",
+    ready: "Pronto para impressão econômica em preto e branco • 100% local",
+    download: "Baixar PDF em escala de cinza",
+    another: "Converter outro PDF",
+  },
+};
 
 export const PdfGrayscaleTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [file, setFile] = useState<File | null>(null);
   const [contrast, setContrast] = useState<"standard" | "high">("standard");
   const [processing, setProcessing] = useState(false);
@@ -54,7 +156,7 @@ export const PdfGrayscaleTool: React.FC = () => {
       setDownloadUrl(url);
       setResultSize(blob.size);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Errore durante la conversione in scala di grigi.";
+      const msg = err instanceof Error ? err.message : s.err;
       setError(msg);
     } finally {
       setProcessing(false);
@@ -77,7 +179,7 @@ export const PdfGrayscaleTool: React.FC = () => {
             <Dropzone
               onFilesSelected={handleFilesSelected}
               accept="application/pdf,.pdf"
-              helperText="Trascina qui il file PDF da convertire in bianco e nero"
+              helperText={s.drop}
             />
           ) : (
             <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -90,13 +192,13 @@ export const PdfGrayscaleTool: React.FC = () => {
                   onClick={resetAll}
                   className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
                 >
-                  Cambia File
+                  {s.change}
                 </button>
               </div>
 
               <div className="mt-6">
                 <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                  Modalità Scala di Grigi per Stampa
+                  {s.mode}
                 </label>
                 <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <button
@@ -108,9 +210,9 @@ export const PdfGrayscaleTool: React.FC = () => {
                         : "border-zinc-200 bg-white hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950"
                     }`}
                   >
-                    <div className="font-semibold text-sm">Scala di Grigi Standard</div>
+                    <div className="font-semibold text-sm">{s.standard}</div>
                     <div className="mt-1 text-xs text-zinc-500">
-                      Ideale per documenti d'ufficio, testi e grafici bilanciati
+                      {s.standardHint}
                     </div>
                   </button>
 
@@ -123,9 +225,9 @@ export const PdfGrayscaleTool: React.FC = () => {
                         : "border-zinc-200 bg-white hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950"
                     }`}
                   >
-                    <div className="font-semibold text-sm">Alto Contrasto (Eco-Stampa)</div>
+                    <div className="font-semibold text-sm">{s.high}</div>
                     <div className="mt-1 text-xs text-zinc-500">
-                      Massimizza la leggibilità del testo risparmiando toner/inchiostro
+                      {s.highHint}
                     </div>
                   </button>
                 </div>
@@ -146,12 +248,12 @@ export const PdfGrayscaleTool: React.FC = () => {
                   {processing ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Conversione in corso...</span>
+                      <span>{s.converting}</span>
                     </>
                   ) : (
                     <>
                       <Palette className="h-4 w-4" />
-                      <span>Converti in Bianco e Nero</span>
+                      <span>{s.convert}</span>
                     </>
                   )}
                 </button>
@@ -165,10 +267,10 @@ export const PdfGrayscaleTool: React.FC = () => {
             <CheckCircle2 className="h-6 w-6" />
           </div>
           <h3 className="mt-4 text-xl font-bold text-zinc-900 dark:text-white">
-            PDF Convertito in Scala di Grigi!
+            {s.done}
           </h3>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-            Pronto per la stampa economica con toner B&W • 100% Locale
+            {s.ready}
           </p>
 
           <div className="mt-6 flex flex-wrap justify-center gap-4">
@@ -178,14 +280,14 @@ export const PdfGrayscaleTool: React.FC = () => {
               className="flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white shadow-md hover:bg-emerald-500"
             >
               <Download className="h-4 w-4" />
-              <span>Scarica PDF Grayscale</span>
+              <span>{s.download}</span>
             </a>
             <button
               onClick={resetAll}
               className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-5 py-3 font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               <RefreshCw className="h-4 w-4" />
-              <span>Converti un Altro PDF</span>
+              <span>{s.another}</span>
             </button>
           </div>
         </div>

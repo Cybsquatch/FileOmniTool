@@ -151,7 +151,7 @@ export const Footer: React.FC = () => {
           <div>
             <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-white">
               <Code2 className="h-3.5 w-3.5 text-blue-500" />
-              <span>Testo & Documenti</span>
+              <span>{t("category.text")}</span>
             </div>
             <ul className="mt-4 space-y-2 text-xs">
               {textTools.slice(0, halfText).map((tool) => (

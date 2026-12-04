@@ -2,11 +2,107 @@
 
 import React, { useState } from "react";
 import { ArrowLeftRight, Copy, Check, Download, AlertCircle } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    body: "Non dimenticare l'appuntamento!",
+    parseErr: "Errore di parsing del documento XML.",
+    err: "Errore durante la conversione.",
+    x2j: "Conversione da XML a JSON",
+    j2x: "Conversione da JSON a XML",
+    swap: "Inverti direzione",
+    copied: "Copiato!",
+    copy: "Copia risultato",
+    download: "Scarica",
+    xmlIn: "Documento XML di input",
+    jsonIn: "Documento JSON di input",
+    jsonOut: "Risultato JSON",
+    xmlOut: "Risultato XML",
+  },
+  en: {
+    body: "Don't forget the appointment!",
+    parseErr: "Error parsing the XML document.",
+    err: "Error during conversion.",
+    x2j: "XML to JSON conversion",
+    j2x: "JSON to XML conversion",
+    swap: "Swap direction",
+    copied: "Copied!",
+    copy: "Copy result",
+    download: "Download",
+    xmlIn: "Input XML document",
+    jsonIn: "Input JSON document",
+    jsonOut: "JSON result",
+    xmlOut: "XML result",
+  },
+  es: {
+    body: "¡No olvides la cita!",
+    parseErr: "Error al analizar el documento XML.",
+    err: "Error durante la conversión.",
+    x2j: "Conversión de XML a JSON",
+    j2x: "Conversión de JSON a XML",
+    swap: "Invertir dirección",
+    copied: "¡Copiado!",
+    copy: "Copiar resultado",
+    download: "Descargar",
+    xmlIn: "Documento XML de entrada",
+    jsonIn: "Documento JSON de entrada",
+    jsonOut: "Resultado JSON",
+    xmlOut: "Resultado XML",
+  },
+  fr: {
+    body: "N'oublie pas le rendez-vous !",
+    parseErr: "Erreur d'analyse du document XML.",
+    err: "Erreur lors de la conversion.",
+    x2j: "Conversion XML vers JSON",
+    j2x: "Conversion JSON vers XML",
+    swap: "Inverser le sens",
+    copied: "Copié !",
+    copy: "Copier le résultat",
+    download: "Télécharger",
+    xmlIn: "Document XML d'entrée",
+    jsonIn: "Document JSON d'entrée",
+    jsonOut: "Résultat JSON",
+    xmlOut: "Résultat XML",
+  },
+  de: {
+    body: "Vergiss den Termin nicht!",
+    parseErr: "Fehler beim Parsen des XML-Dokuments.",
+    err: "Fehler bei der Konvertierung.",
+    x2j: "Umwandlung von XML in JSON",
+    j2x: "Umwandlung von JSON in XML",
+    swap: "Richtung umkehren",
+    copied: "Kopiert!",
+    copy: "Ergebnis kopieren",
+    download: "Herunterladen",
+    xmlIn: "XML-Eingabedokument",
+    jsonIn: "JSON-Eingabedokument",
+    jsonOut: "JSON-Ergebnis",
+    xmlOut: "XML-Ergebnis",
+  },
+  pt: {
+    body: "Não esqueça o compromisso!",
+    parseErr: "Erro ao analisar o documento XML.",
+    err: "Erro durante a conversão.",
+    x2j: "Conversão de XML para JSON",
+    j2x: "Conversão de JSON para XML",
+    swap: "Inverter direção",
+    copied: "Copiado!",
+    copy: "Copiar resultado",
+    download: "Baixar",
+    xmlIn: "Documento XML de entrada",
+    jsonIn: "Documento JSON de entrada",
+    jsonOut: "Resultado JSON",
+    xmlOut: "Resultado XML",
+  },
+};
 
 export const XmlJsonTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [direction, setDirection] = useState<"xml-to-json" | "json-to-xml">("xml-to-json");
   const [input, setInput] = useState<string>(
-    '<?xml version="1.0" encoding="UTF-8"?>\n<note>\n  <to>Tove</to>\n  <from>Jani</from>\n  <heading>Reminder</heading>\n  <body>Non dimenticare l\'appuntamento!</body>\n</note>'
+    '<?xml version="1.0" encoding="UTF-8"?>\n<note>\n  <to>Tove</to>\n  <from>Jani</from>\n  <heading>Reminder</heading>\n  <body>' + s.body + '</body>\n</note>'
   );
   const [output, setOutput] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
@@ -95,7 +191,7 @@ export const XmlJsonTool: React.FC = () => {
         const doc = parser.parseFromString(input, "application/xml");
         const parserError = doc.querySelector("parsererror");
         if (parserError) {
-          throw new Error(parserError.textContent || "Errore di parsing del documento XML.");
+          throw new Error(parserError.textContent || s.parseErr);
         }
 
         const rootObj = {
@@ -108,7 +204,7 @@ export const XmlJsonTool: React.FC = () => {
         setOutput(xmlString);
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Errore durante la conversione.");
+      setError(err instanceof Error ? err.message : s.err);
     }
   };
 
@@ -152,14 +248,14 @@ export const XmlJsonTool: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-100 pb-4 dark:border-zinc-800">
           <div className="flex items-center gap-3">
             <h3 className="font-semibold text-zinc-900 dark:text-white">
-              {direction === "xml-to-json" ? "Conversione XML in JSON" : "Conversione JSON in XML"}
+              {direction === "xml-to-json" ? s.x2j : s.j2x}
             </h3>
             <button
               onClick={handleSwitchDirection}
               className="flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
             >
               <ArrowLeftRight className="h-3 w-3" />
-              <span>Inverti Direzione</span>
+              <span>{s.swap}</span>
             </button>
           </div>
 
@@ -169,7 +265,7 @@ export const XmlJsonTool: React.FC = () => {
               className="flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copied ? "Copiato!" : "Copia Risultato"}</span>
+              <span>{copied ? s.copied : s.copy}</span>
             </button>
 
             <button
@@ -177,7 +273,7 @@ export const XmlJsonTool: React.FC = () => {
               className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500"
             >
               <Download className="h-3.5 w-3.5" />
-              <span>Scarica</span>
+              <span>{s.download}</span>
             </button>
           </div>
         </div>
@@ -192,7 +288,7 @@ export const XmlJsonTool: React.FC = () => {
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div>
             <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              {direction === "xml-to-json" ? "Documento XML Input" : "Documento JSON Input"}
+              {direction === "xml-to-json" ? s.xmlIn : s.jsonIn}
             </label>
             <textarea
               rows={16}
@@ -204,7 +300,7 @@ export const XmlJsonTool: React.FC = () => {
 
           <div>
             <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              {direction === "xml-to-json" ? "Risultato JSON" : "Risultato XML"}
+              {direction === "xml-to-json" ? s.jsonOut : s.xmlOut}
             </label>
             <textarea
               readOnly

@@ -6,8 +6,92 @@ import { convertDocx, DocxConversionResult } from "@/lib/client-engines/word-eng
 import { formatBytes, sanitizeFileName } from "@/lib/security-guard";
 import { AdBanner } from "../ads/AdBanner";
 import { FileText, Download, CheckCircle2, Loader2, RefreshCw, Eye, Copy, Check } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    err: "Errore durante la conversione del file DOCX.",
+    drop: "Trascina qui il documento Word (.docx) da convertire o visualizzare",
+    converting: "Conversione del documento Word in memoria...",
+    words: "parole",
+    chars: "caratteri",
+    another: "Converti un altro file",
+    html: "Scarica pagina HTML",
+    txt: "Scarica testo (.TXT)",
+    copied: "Copiato!",
+    copyAll: "Copia tutto",
+    viewer: "Visualizzatore documento Word (sicuro, nel browser)",
+  },
+  en: {
+    err: "Error while converting the DOCX file.",
+    drop: "Drop the Word document (.docx) here to convert or view it",
+    converting: "Converting the Word document in memory...",
+    words: "words",
+    chars: "characters",
+    another: "Convert another file",
+    html: "Download HTML page",
+    txt: "Download text (.TXT)",
+    copied: "Copied!",
+    copyAll: "Copy all",
+    viewer: "Word document viewer (secure, in-browser)",
+  },
+  es: {
+    err: "Error al convertir el archivo DOCX.",
+    drop: "Arrastra aquí el documento Word (.docx) para convertirlo o verlo",
+    converting: "Convirtiendo el documento Word en memoria...",
+    words: "palabras",
+    chars: "caracteres",
+    another: "Convertir otro archivo",
+    html: "Descargar página HTML",
+    txt: "Descargar texto (.TXT)",
+    copied: "¡Copiado!",
+    copyAll: "Copiar todo",
+    viewer: "Visor de documentos Word (seguro, en el navegador)",
+  },
+  fr: {
+    err: "Erreur lors de la conversion du fichier DOCX.",
+    drop: "Déposez ici le document Word (.docx) à convertir ou à afficher",
+    converting: "Conversion du document Word en mémoire...",
+    words: "mots",
+    chars: "caractères",
+    another: "Convertir un autre fichier",
+    html: "Télécharger la page HTML",
+    txt: "Télécharger le texte (.TXT)",
+    copied: "Copié !",
+    copyAll: "Tout copier",
+    viewer: "Visionneuse de document Word (sécurisée, dans le navigateur)",
+  },
+  de: {
+    err: "Fehler beim Konvertieren der DOCX-Datei.",
+    drop: "Word-Dokument (.docx) zum Konvertieren oder Anzeigen hierher ziehen",
+    converting: "Word-Dokument wird im Arbeitsspeicher konvertiert...",
+    words: "Wörter",
+    chars: "Zeichen",
+    another: "Weitere Datei konvertieren",
+    html: "HTML-Seite herunterladen",
+    txt: "Text herunterladen (.TXT)",
+    copied: "Kopiert!",
+    copyAll: "Alles kopieren",
+    viewer: "Word-Dokumentbetrachter (sicher, im Browser)",
+  },
+  pt: {
+    err: "Erro ao converter o arquivo DOCX.",
+    drop: "Arraste aqui o documento Word (.docx) para converter ou visualizar",
+    converting: "Convertendo o documento Word na memória...",
+    words: "palavras",
+    chars: "caracteres",
+    another: "Converter outro arquivo",
+    html: "Baixar página HTML",
+    txt: "Baixar texto (.TXT)",
+    copied: "Copiado!",
+    copyAll: "Copiar tudo",
+    viewer: "Visualizador de documentos Word (seguro, no navegador)",
+  },
+};
 
 export const DocxConvertTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<DocxConversionResult | null>(null);
   const [processing, setProcessing] = useState(false);
@@ -25,7 +109,7 @@ export const DocxConvertTool: React.FC = () => {
       const data = await convertDocx(f);
       setResult(data);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Errore durante la conversione del file DOCX.";
+      const msg = err instanceof Error ? err.message : s.err;
       setError(msg);
       setResult(null);
     } finally {
@@ -80,14 +164,14 @@ export const DocxConvertTool: React.FC = () => {
             multiple={false}
             maxSizeMB={50}
             onFilesSelected={handleFilesSelected}
-            helperText="Trascina qui il documento Word (.docx) da convertire o visualizzare"
+            helperText={s.drop}
           />
 
           {processing && (
             <div className="flex flex-col items-center justify-center py-10">
               <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
               <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
-                Conversione documento Word in corso in memoria...
+                {s.converting}
               </p>
             </div>
           )}
@@ -111,13 +195,13 @@ export const DocxConvertTool: React.FC = () => {
                     {sanitizeFileName(file?.name || "documento.docx")}
                   </h4>
                   <p className="text-xs text-zinc-500">
-                    {result.wordCount.toLocaleString()} parole • {result.characterCount.toLocaleString()} caratteri
+                    {result.wordCount.toLocaleString()} {s.words} • {result.characterCount.toLocaleString()} {s.chars}
                   </p>
                 </div>
               </div>
 
               <button onClick={resetAll} className="text-xs text-red-600 hover:underline">
-                Converti un altro file
+                {s.another}
               </button>
             </div>
 
@@ -128,7 +212,7 @@ export const DocxConvertTool: React.FC = () => {
                 className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-blue-700 active:scale-95"
               >
                 <Download className="h-3.5 w-3.5" />
-                <span>Scarica Pagina HTML</span>
+                <span>{s.html}</span>
               </button>
 
               <button
@@ -136,7 +220,7 @@ export const DocxConvertTool: React.FC = () => {
                 className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
               >
                 <Download className="h-3.5 w-3.5 text-zinc-500" />
-                <span>Scarica Testo (.TXT)</span>
+                <span>{s.txt}</span>
               </button>
 
               <button
@@ -144,7 +228,7 @@ export const DocxConvertTool: React.FC = () => {
                 className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
               >
                 {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-                <span>{copied ? "Copiato!" : "Copia Tutto"}</span>
+                <span>{copied ? s.copied : s.copyAll}</span>
               </button>
             </div>
 
@@ -152,7 +236,7 @@ export const DocxConvertTool: React.FC = () => {
             <div className="mt-6">
               <div className="flex items-center gap-1.5 pb-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                 <Eye className="h-4 w-4 text-blue-600" />
-                <span>Visualizzatore Documento Word (In-Browser Sicuro)</span>
+                <span>{s.viewer}</span>
               </div>
 
               <iframe

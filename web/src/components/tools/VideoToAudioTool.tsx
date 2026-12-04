@@ -6,8 +6,92 @@ import { decodeAudioFile, encodeAudioToMp3 } from "@/lib/client-engines/audio-en
 import { formatBytes, sanitizeFileName } from "@/lib/security-guard";
 import { AdBanner } from "../ads/AdBanner";
 import { Video, Download, CheckCircle2, Loader2, RefreshCw, FileAudio } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    err: "Impossibile estrarre l'audio dal video. Assicurati che il video contenga una traccia audio supportata.",
+    drop: "Trascina qui il file video da cui estrarre l'audio (MP4, WebM, MOV)",
+    change: "Cambia file",
+    exporting: "Estrazione ed esportazione MP3 in locale...",
+    processing: "Elaborazione in memoria...",
+    extract: "Estrai audio MP3",
+    done: "Traccia audio estratta con successo!",
+    format: "Formato",
+    size: "Dimensione",
+    download: "Scarica traccia MP3",
+    another: "Estrai da un altro video",
+  },
+  en: {
+    err: "Could not extract the audio from the video. Make sure the video has a supported audio track.",
+    drop: "Drop the video file to extract the audio from here (MP4, WebM, MOV)",
+    change: "Change file",
+    exporting: "Extracting and exporting MP3 locally...",
+    processing: "Processing in memory...",
+    extract: "Extract MP3 audio",
+    done: "Audio track extracted successfully!",
+    format: "Format",
+    size: "Size",
+    download: "Download MP3 track",
+    another: "Extract from another video",
+  },
+  es: {
+    err: "No se pudo extraer el audio del vídeo. Asegúrate de que el vídeo tenga una pista de audio compatible.",
+    drop: "Arrastra aquí el archivo de vídeo del que quieres extraer el audio (MP4, WebM, MOV)",
+    change: "Cambiar archivo",
+    exporting: "Extrayendo y exportando el MP3 en local...",
+    processing: "Procesando en memoria...",
+    extract: "Extraer audio MP3",
+    done: "¡Pista de audio extraída con éxito!",
+    format: "Formato",
+    size: "Tamaño",
+    download: "Descargar pista MP3",
+    another: "Extraer de otro vídeo",
+  },
+  fr: {
+    err: "Impossible d'extraire l'audio de la vidéo. Vérifiez que la vidéo contient une piste audio prise en charge.",
+    drop: "Déposez ici le fichier vidéo dont vous voulez extraire l'audio (MP4, WebM, MOV)",
+    change: "Changer de fichier",
+    exporting: "Extraction et export MP3 en local...",
+    processing: "Traitement en mémoire...",
+    extract: "Extraire l'audio MP3",
+    done: "Piste audio extraite avec succès !",
+    format: "Format",
+    size: "Taille",
+    download: "Télécharger la piste MP3",
+    another: "Extraire d'une autre vidéo",
+  },
+  de: {
+    err: "Audio konnte nicht aus dem Video extrahiert werden. Stelle sicher, dass das Video eine unterstützte Audiospur enthält.",
+    drop: "Videodatei hierher ziehen, um das Audio zu extrahieren (MP4, WebM, MOV)",
+    change: "Datei ändern",
+    exporting: "MP3 wird lokal extrahiert und exportiert...",
+    processing: "Verarbeitung im Speicher...",
+    extract: "MP3-Audio extrahieren",
+    done: "Audiospur erfolgreich extrahiert!",
+    format: "Format",
+    size: "Größe",
+    download: "MP3-Spur herunterladen",
+    another: "Aus weiterem Video extrahieren",
+  },
+  pt: {
+    err: "Não foi possível extrair o áudio do vídeo. Verifique se o vídeo tem uma faixa de áudio compatível.",
+    drop: "Arraste aqui o arquivo de vídeo do qual deseja extrair o áudio (MP4, WebM, MOV)",
+    change: "Trocar arquivo",
+    exporting: "Extraindo e exportando o MP3 localmente...",
+    processing: "Processando na memória...",
+    extract: "Extrair áudio MP3",
+    done: "Faixa de áudio extraída com sucesso!",
+    format: "Formato",
+    size: "Tamanho",
+    download: "Baixar faixa MP3",
+    another: "Extrair de outro vídeo",
+  },
+};
 
 export const VideoToAudioTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [file, setFile] = useState<File | null>(null);
   const [processing, setProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -43,7 +127,7 @@ export const VideoToAudioTool: React.FC = () => {
       setDownloadUrl(url);
       setResultSize(mp3Blob.size);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Impossibile estrarre l'audio dal video. Assicurati che il video contenga una traccia audio supportata.";
+      const msg = err instanceof Error ? err.message : s.err;
       setError(msg);
     } finally {
       setProcessing(false);
@@ -69,7 +153,7 @@ export const VideoToAudioTool: React.FC = () => {
               multiple={false}
               maxSizeMB={150}
               onFilesSelected={handleFilesSelected}
-              helperText="Trascina qui il file video da cui estrarre l'audio (MP4, WebM, MOV)"
+              helperText={s.drop}
             />
           ) : (
             <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -86,14 +170,14 @@ export const VideoToAudioTool: React.FC = () => {
                   </div>
                 </div>
                 <button onClick={resetAll} className="text-xs text-red-600 hover:underline">
-                  Cambia file
+                  {s.change}
                 </button>
               </div>
 
               {processing && (
                 <div className="mt-6 space-y-2">
                   <div className="flex justify-between text-xs text-zinc-600 dark:text-zinc-400">
-                    <span>Estrazione ed esportazione MP3 locale...</span>
+                    <span>{s.exporting}</span>
                     <span>{progress}%</span>
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
@@ -120,12 +204,12 @@ export const VideoToAudioTool: React.FC = () => {
                   {processing ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Elaborazione in memoria...</span>
+                      <span>{s.processing}</span>
                     </>
                   ) : (
                     <>
                       <FileAudio className="h-4 w-4" />
-                      <span>Estrai Audio MP3</span>
+                      <span>{s.extract}</span>
                     </>
                   )}
                 </button>
@@ -140,10 +224,10 @@ export const VideoToAudioTool: React.FC = () => {
           </div>
 
           <h3 className="mt-4 text-lg font-bold text-zinc-900 dark:text-white">
-            Traccia Audio Estratta con Successo!
+            {s.done}
           </h3>
           <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-            Formato: MP3 (192 kbps) • Dimensione: {resultSize ? formatBytes(resultSize) : ""}
+            {s.format}: MP3 (192 kbps) • {s.size}: {resultSize ? formatBytes(resultSize) : ""}
           </p>
 
           <div className="mx-auto mt-4 max-w-sm">
@@ -157,14 +241,14 @@ export const VideoToAudioTool: React.FC = () => {
               className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-7 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-700 active:scale-95"
             >
               <Download className="h-4 w-4" />
-              <span>Scarica Traccia MP3</span>
+              <span>{s.download}</span>
             </a>
             <button
               onClick={resetAll}
               className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-4 py-3 text-xs font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Estrai da un altro video</span>
+              <span>{s.another}</span>
             </button>
           </div>
 

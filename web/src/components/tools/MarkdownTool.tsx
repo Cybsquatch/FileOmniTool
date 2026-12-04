@@ -3,31 +3,204 @@
 import React, { useState } from "react";
 import { AdBanner } from "../ads/AdBanner";
 import { FileCode, Download, Copy, Check, Eye } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
 
-const SAMPLE_MD = `# Benvenuto su FileOmniTool 🚀
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    words: "parole",
+    chars: "caratteri",
+    copied: "Copiato!",
+    copy: "Copia HTML",
+    download: "Scarica HTML",
+    editor: "Editor Markdown:",
+    preview: "Anteprima HTML live:",
+    docTitle: "Documento Markdown",
+  },
+  en: {
+    words: "words",
+    chars: "characters",
+    copied: "Copied!",
+    copy: "Copy HTML",
+    download: "Download HTML",
+    editor: "Markdown editor:",
+    preview: "Live HTML preview:",
+    docTitle: "Markdown document",
+  },
+  es: {
+    words: "palabras",
+    chars: "caracteres",
+    copied: "¡Copiado!",
+    copy: "Copiar HTML",
+    download: "Descargar HTML",
+    editor: "Editor Markdown:",
+    preview: "Vista previa HTML en vivo:",
+    docTitle: "Documento Markdown",
+  },
+  fr: {
+    words: "mots",
+    chars: "caractères",
+    copied: "Copié !",
+    copy: "Copier le HTML",
+    download: "Télécharger le HTML",
+    editor: "Éditeur Markdown :",
+    preview: "Aperçu HTML en direct :",
+    docTitle: "Document Markdown",
+  },
+  de: {
+    words: "Wörter",
+    chars: "Zeichen",
+    copied: "Kopiert!",
+    copy: "HTML kopieren",
+    download: "HTML herunterladen",
+    editor: "Markdown-Editor:",
+    preview: "Live-HTML-Vorschau:",
+    docTitle: "Markdown-Dokument",
+  },
+  pt: {
+    words: "palavras",
+    chars: "caracteres",
+    copied: "Copiado!",
+    copy: "Copiar HTML",
+    download: "Baixar HTML",
+    editor: "Editor Markdown:",
+    preview: "Prévia HTML ao vivo:",
+    docTitle: "Documento Markdown",
+  },
+};
+
+const SAMPLE_MD: Record<Language, string> = {
+  it: `# Benvenuto su FileOmniTool 🚀
 
 Questo è un editor **Markdown** con anteprima istantanea nel browser.
 
-## Funzionalità Principali
+## Funzionalità principali
 - **Zero Upload:** I tuoi appunti non lasciano mai il browser.
-- **Supporto Elenchi:**
+- **Supporto elenchi:**
   1. Primo punto
   2. Secondo punto
   3. Terzo punto
-- **Blocchi di Codice:**
+- **Blocchi di codice:**
 \`\`\`javascript
-function saluta() {
+function hello() {
   console.log("Ciao da FileOmniTool!");
 }
 \`\`\`
 
 > "La privacy è un diritto fondamentale, anche quando converti o modifichi documenti."
 
-*Puoi scaricare direttamente la pagina HTML finita con un click!*
-`;
+*Puoi scaricare direttamente la pagina HTML finita con un clic!*
+`,
+  en: `# Welcome to FileOmniTool 🚀
+
+This is a **Markdown** editor with an instant preview in your browser.
+
+## Main features
+- **Zero Upload:** Your notes never leave the browser.
+- **List support:**
+  1. First item
+  2. Second item
+  3. Third item
+- **Code blocks:**
+\`\`\`javascript
+function hello() {
+  console.log("Hello from FileOmniTool!");
+}
+\`\`\`
+
+> "Privacy is a fundamental right, even when you convert or edit documents."
+
+*Download the finished HTML page with one click!*
+`,
+  es: `# Bienvenido a FileOmniTool 🚀
+
+Este es un editor de **Markdown** con vista previa instantánea en el navegador.
+
+## Funciones principales
+- **Zero Upload:** Tus notas nunca salen del navegador.
+- **Listas:**
+  1. Primer punto
+  2. Segundo punto
+  3. Tercer punto
+- **Bloques de código:**
+\`\`\`javascript
+function hello() {
+  console.log("¡Hola desde FileOmniTool!");
+}
+\`\`\`
+
+> "La privacidad es un derecho fundamental, también cuando conviertes o editas documentos."
+
+*¡Descarga la página HTML terminada con un clic!*
+`,
+  fr: `# Bienvenue sur FileOmniTool 🚀
+
+Ceci est un éditeur **Markdown** avec aperçu instantané dans le navigateur.
+
+## Fonctionnalités principales
+- **Zero Upload:** Vos notes ne quittent jamais le navigateur.
+- **Listes:**
+  1. Premier point
+  2. Deuxième point
+  3. Troisième point
+- **Blocs de code:**
+\`\`\`javascript
+function hello() {
+  console.log("Bonjour de FileOmniTool !");
+}
+\`\`\`
+
+> "La vie privée est un droit fondamental, même quand vous convertissez ou modifiez des documents."
+
+*Téléchargez la page HTML terminée en un clic !*
+`,
+  de: `# Willkommen bei FileOmniTool 🚀
+
+Das ist ein **Markdown**-Editor mit Sofortvorschau im Browser.
+
+## Hauptfunktionen
+- **Zero Upload:** Deine Notizen verlassen nie den Browser.
+- **Listen:**
+  1. Erster Punkt
+  2. Zweiter Punkt
+  3. Dritter Punkt
+- **Codeblöcke:**
+\`\`\`javascript
+function hello() {
+  console.log("Hallo von FileOmniTool!");
+}
+\`\`\`
+
+> "Privatsphäre ist ein Grundrecht, auch wenn du Dokumente umwandelst oder bearbeitest."
+
+*Lade die fertige HTML-Seite mit einem Klick herunter!*
+`,
+  pt: `# Bem-vindo ao FileOmniTool 🚀
+
+Este é um editor de **Markdown** com prévia instantânea no navegador.
+
+## Principais recursos
+- **Zero Upload:** Suas anotações nunca saem do navegador.
+- **Listas:**
+  1. Primeiro item
+  2. Segundo item
+  3. Terceiro item
+- **Blocos de código:**
+\`\`\`javascript
+function hello() {
+  console.log("Olá do FileOmniTool!");
+}
+\`\`\`
+
+> "A privacidade é um direito fundamental, mesmo quando você converte ou edita documentos."
+
+*Baixe a página HTML pronta com um clique!*
+`,
+};
 
 export const MarkdownTool: React.FC = () => {
-  const [markdown, setMarkdown] = useState(SAMPLE_MD);
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
+  const [markdown, setMarkdown] = useState(() => SAMPLE_MD[language] ?? SAMPLE_MD.en);
   const [copied, setCopied] = useState(false);
 
   // Parser Markdown leggero client-side in puro JS
@@ -63,7 +236,7 @@ export const MarkdownTool: React.FC = () => {
   };
 
   const downloadHtml = () => {
-    const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Documento Markdown</title><style>body{font-family:sans-serif;line-height:1.6;max-width:800px;margin:40px auto;padding:0 20px;}code{background:#f4f4f4;padding:2px 4px;border-radius:4px;}pre{background:#1e1e1e;color:#fff;padding:12px;border-radius:8px;}blockquote{border-left:4px solid #10b981;margin:0;padding-left:16px;font-style:italic;}</style></head><body>${htmlOutput}</body></html>`;
+    const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${s.docTitle}</title><style>body{font-family:sans-serif;line-height:1.6;max-width:800px;margin:40px auto;padding:0 20px;}code{background:#f4f4f4;padding:2px 4px;border-radius:4px;}pre{background:#1e1e1e;color:#fff;padding:12px;border-radius:8px;}blockquote{border-left:4px solid #10b981;margin:0;padding-left:16px;font-style:italic;}</style></head><body>${htmlOutput}</body></html>`;
     const blob = new Blob([doc], { type: "text/html;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -84,7 +257,7 @@ export const MarkdownTool: React.FC = () => {
               <FileCode className="h-4 w-4" />
             </span>
             <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-              {words} parole • {chars} caratteri
+              {words} {s.words} • {chars} {s.chars}
             </span>
           </div>
 
@@ -94,14 +267,14 @@ export const MarkdownTool: React.FC = () => {
               className="flex items-center gap-1.5 rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copied ? "Copiato!" : "Copia HTML"}</span>
+              <span>{copied ? s.copied : s.copy}</span>
             </button>
             <button
               onClick={downloadHtml}
               className="flex items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-teal-700 active:scale-95"
             >
               <Download className="h-3.5 w-3.5" />
-              <span>Scarica HTML</span>
+              <span>{s.download}</span>
             </button>
           </div>
         </div>
@@ -109,7 +282,7 @@ export const MarkdownTool: React.FC = () => {
         <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div>
             <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-              Editor Markdown:
+              {s.editor}
             </label>
             <textarea
               rows={14}
@@ -123,7 +296,7 @@ export const MarkdownTool: React.FC = () => {
             <div className="flex items-center gap-1.5 pb-1">
               <Eye className="h-3.5 w-3.5 text-teal-600" />
               <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                Anteprima HTML Live:
+                {s.preview}
               </label>
             </div>
             <iframe

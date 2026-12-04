@@ -6,8 +6,98 @@ import { splitPdfFile } from "@/lib/client-engines/pdf-engine";
 import { formatBytes, sanitizeFileName } from "@/lib/security-guard";
 import { AdBanner } from "../ads/AdBanner";
 import { Split, Download, CheckCircle2, Loader2, RefreshCw } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    err: "Errore durante la divisione del PDF.",
+    drop: "Trascina qui il file PDF da dividere",
+    change: "Cambia file",
+    range: "Intervallo di pagine da estrarre:",
+    placeholder: "Es: 1-3, 5, 8",
+    hint: "Usa i trattini per gli intervalli (es. 1-4) e le virgole per le pagine singole (es. 1, 3, 5).",
+    extracting: "Estrazione in corso...",
+    extract: "Estrai le pagine selezionate",
+    done: "Pagine estratte con successo!",
+    size: "Dimensione del file risultante",
+    download: "Scarica le pagine estratte",
+    another: "Dividi un altro PDF",
+  },
+  en: {
+    err: "Error while splitting the PDF.",
+    drop: "Drop the PDF file to split here",
+    change: "Change file",
+    range: "Page range to extract:",
+    placeholder: "E.g. 1-3, 5, 8",
+    hint: "Use hyphens for ranges (e.g. 1-4) and commas for single pages (e.g. 1, 3, 5).",
+    extracting: "Extracting...",
+    extract: "Extract selected pages",
+    done: "Pages extracted successfully!",
+    size: "Resulting file size",
+    download: "Download extracted pages",
+    another: "Split another PDF",
+  },
+  es: {
+    err: "Error al dividir el PDF.",
+    drop: "Arrastra aquí el archivo PDF que quieres dividir",
+    change: "Cambiar archivo",
+    range: "Rango de páginas a extraer:",
+    placeholder: "Ej.: 1-3, 5, 8",
+    hint: "Usa guiones para los rangos (p. ej. 1-4) y comas para páginas sueltas (p. ej. 1, 3, 5).",
+    extracting: "Extrayendo...",
+    extract: "Extraer páginas seleccionadas",
+    done: "¡Páginas extraídas con éxito!",
+    size: "Tamaño del archivo resultante",
+    download: "Descargar páginas extraídas",
+    another: "Dividir otro PDF",
+  },
+  fr: {
+    err: "Erreur lors de la division du PDF.",
+    drop: "Déposez ici le fichier PDF à diviser",
+    change: "Changer de fichier",
+    range: "Plage de pages à extraire :",
+    placeholder: "Ex. : 1-3, 5, 8",
+    hint: "Utilisez des tirets pour les plages (ex. 1-4) et des virgules pour les pages isolées (ex. 1, 3, 5).",
+    extracting: "Extraction en cours...",
+    extract: "Extraire les pages sélectionnées",
+    done: "Pages extraites avec succès !",
+    size: "Taille du fichier obtenu",
+    download: "Télécharger les pages extraites",
+    another: "Diviser un autre PDF",
+  },
+  de: {
+    err: "Fehler beim Teilen des PDFs.",
+    drop: "PDF-Datei zum Teilen hierher ziehen",
+    change: "Datei ändern",
+    range: "Zu extrahierende Seiten:",
+    placeholder: "z. B. 1-3, 5, 8",
+    hint: "Bindestriche für Bereiche (z. B. 1-4) und Kommas für einzelne Seiten (z. B. 1, 3, 5).",
+    extracting: "Wird extrahiert...",
+    extract: "Ausgewählte Seiten extrahieren",
+    done: "Seiten erfolgreich extrahiert!",
+    size: "Größe der erzeugten Datei",
+    download: "Extrahierte Seiten herunterladen",
+    another: "Weiteres PDF teilen",
+  },
+  pt: {
+    err: "Erro ao dividir o PDF.",
+    drop: "Arraste aqui o arquivo PDF que deseja dividir",
+    change: "Trocar arquivo",
+    range: "Intervalo de páginas a extrair:",
+    placeholder: "Ex.: 1-3, 5, 8",
+    hint: "Use hífens para intervalos (ex. 1-4) e vírgulas para páginas avulsas (ex. 1, 3, 5).",
+    extracting: "Extraindo...",
+    extract: "Extrair páginas selecionadas",
+    done: "Páginas extraídas com sucesso!",
+    size: "Tamanho do arquivo resultante",
+    download: "Baixar páginas extraídas",
+    another: "Dividir outro PDF",
+  },
+};
 
 export const PdfSplitTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [file, setFile] = useState<File | null>(null);
   const [pageRange, setPageRange] = useState("1");
   const [processing, setProcessing] = useState(false);
@@ -37,7 +127,7 @@ export const PdfSplitTool: React.FC = () => {
       setDownloadUrl(url);
       setResultSize(blob.size);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Errore durante la divisione del PDF.";
+      const msg = err instanceof Error ? err.message : s.err;
       setError(msg);
     } finally {
       setProcessing(false);
@@ -62,7 +152,7 @@ export const PdfSplitTool: React.FC = () => {
               multiple={false}
               maxSizeMB={150}
               onFilesSelected={handleFilesSelected}
-              helperText="Trascina qui il file PDF da dividere"
+              helperText={s.drop}
             />
           ) : (
             <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -74,23 +164,23 @@ export const PdfSplitTool: React.FC = () => {
                   <p className="text-xs text-zinc-500">{formatBytes(file.size)}</p>
                 </div>
                 <button onClick={resetAll} className="text-xs text-red-600 hover:underline">
-                  Cambia file
+                  {s.change}
                 </button>
               </div>
 
               <div className="mt-6 space-y-2">
                 <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                  Intervallo Pagine da Estrarre:
+                  {s.range}
                 </label>
                 <input
                   type="text"
                   value={pageRange}
                   onChange={(e) => setPageRange(e.target.value)}
-                  placeholder="Es: 1-3, 5, 8"
+                  placeholder={s.placeholder}
                   className="w-full rounded-xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm text-zinc-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                 />
                 <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                  Usa trattini per intervalli (es. 1-4) e virgole per pagine singole (es. 1, 3, 5).
+                  {s.hint}
                 </p>
               </div>
 
@@ -109,12 +199,12 @@ export const PdfSplitTool: React.FC = () => {
                   {processing ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Estrazione in corso...</span>
+                      <span>{s.extracting}</span>
                     </>
                   ) : (
                     <>
                       <Split className="h-4 w-4" />
-                      <span>Estrai Pagine Selezionate</span>
+                      <span>{s.extract}</span>
                     </>
                   )}
                 </button>
@@ -129,10 +219,10 @@ export const PdfSplitTool: React.FC = () => {
           </div>
 
           <h3 className="mt-4 text-lg font-bold text-zinc-900 dark:text-white">
-            Pagine Estratte con Successo!
+            {s.done}
           </h3>
           <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-            Dimensione file risultante: {resultSize ? formatBytes(resultSize) : ""}
+            {s.size}: {resultSize ? formatBytes(resultSize) : ""}
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -142,14 +232,14 @@ export const PdfSplitTool: React.FC = () => {
               className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-7 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/30 transition hover:bg-emerald-700 active:scale-95"
             >
               <Download className="h-4 w-4" />
-              <span>Scarica Pagine Estratte</span>
+              <span>{s.download}</span>
             </a>
             <button
               onClick={resetAll}
               className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-4 py-3 text-xs font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Dividi un altro PDF</span>
+              <span>{s.another}</span>
             </button>
           </div>
 

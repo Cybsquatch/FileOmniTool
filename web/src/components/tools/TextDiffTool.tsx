@@ -4,6 +4,94 @@ import React, { useState } from "react";
 import { computeLineDiff, DiffResult } from "@/lib/client-engines/diff-engine";
 import { AdBanner } from "../ads/AdBanner";
 import { GitCompare, Copy, Check, RefreshCw, FileText, ArrowRight } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    title: "Confronta testo e codice (client-side)",
+    clear: "Cancella",
+    compare: "Confronta differenze",
+    orig: "Testo originale:",
+    mod: "Testo modificato:",
+    phOrig: "Incolla qui il testo o codice originale...",
+    phMod: "Incolla qui il testo o codice modificato...",
+    found: "Differenze rilevate:",
+    added: "aggiunte",
+    removed: "rimozioni",
+    copied: "Copiato!",
+    copy: "Copia diff (patch)",
+  },
+  en: {
+    title: "Compare text & code (client-side)",
+    clear: "Clear",
+    compare: "Compare differences",
+    orig: "Original text:",
+    mod: "Modified text:",
+    phOrig: "Paste the original text or code here...",
+    phMod: "Paste the modified text or code here...",
+    found: "Differences found:",
+    added: "additions",
+    removed: "deletions",
+    copied: "Copied!",
+    copy: "Copy diff (patch)",
+  },
+  es: {
+    title: "Comparar texto y código (en el navegador)",
+    clear: "Borrar",
+    compare: "Comparar diferencias",
+    orig: "Texto original:",
+    mod: "Texto modificado:",
+    phOrig: "Pega aquí el texto o código original...",
+    phMod: "Pega aquí el texto o código modificado...",
+    found: "Diferencias detectadas:",
+    added: "añadidas",
+    removed: "eliminadas",
+    copied: "¡Copiado!",
+    copy: "Copiar diff (patch)",
+  },
+  fr: {
+    title: "Comparer texte et code (côté client)",
+    clear: "Effacer",
+    compare: "Comparer les différences",
+    orig: "Texte original :",
+    mod: "Texte modifié :",
+    phOrig: "Collez ici le texte ou le code original...",
+    phMod: "Collez ici le texte ou le code modifié...",
+    found: "Différences détectées :",
+    added: "ajouts",
+    removed: "suppressions",
+    copied: "Copié !",
+    copy: "Copier le diff (patch)",
+  },
+  de: {
+    title: "Text & Code vergleichen (clientseitig)",
+    clear: "Leeren",
+    compare: "Unterschiede vergleichen",
+    orig: "Originaltext:",
+    mod: "Geänderter Text:",
+    phOrig: "Originaltext oder -code hier einfügen...",
+    phMod: "Geänderten Text oder Code hier einfügen...",
+    found: "Gefundene Unterschiede:",
+    added: "Hinzufügungen",
+    removed: "Entfernungen",
+    copied: "Kopiert!",
+    copy: "Diff kopieren (Patch)",
+  },
+  pt: {
+    title: "Comparar texto e código (no navegador)",
+    clear: "Limpar",
+    compare: "Comparar diferenças",
+    orig: "Texto original:",
+    mod: "Texto modificado:",
+    phOrig: "Cole aqui o texto ou código original...",
+    phMod: "Cole aqui o texto ou código modificado...",
+    found: "Diferenças detectadas:",
+    added: "adições",
+    removed: "remoções",
+    copied: "Copiado!",
+    copy: "Copiar diff (patch)",
+  },
+};
 
 const SAMPLE_ORIGINAL = `function calculateTotal(price, tax) {
   var discount = 0;
@@ -23,6 +111,8 @@ const SAMPLE_MODIFIED = `function calculateTotal(price, tax, coupon = 0) {
 }`;
 
 export const TextDiffTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [original, setOriginal] = useState(SAMPLE_ORIGINAL);
   const [modified, setModified] = useState(SAMPLE_MODIFIED);
   const [diffResult, setDiffResult] = useState<DiffResult | null>(() => computeLineDiff(SAMPLE_ORIGINAL, SAMPLE_MODIFIED));
@@ -58,7 +148,7 @@ export const TextDiffTool: React.FC = () => {
               <GitCompare className="h-4 w-4" />
             </span>
             <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-              Confronta Testo & Codice (Client-Side)
+              {s.title}
             </span>
           </div>
 
@@ -67,13 +157,13 @@ export const TextDiffTool: React.FC = () => {
               onClick={handleClear}
               className="rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
-              Cancella
+              {s.clear}
             </button>
             <button
               onClick={handleCompare}
               className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 active:scale-95"
             >
-              <span>Confronta Differenze</span>
+              <span>{s.compare}</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -83,26 +173,26 @@ export const TextDiffTool: React.FC = () => {
         <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div>
             <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-              Testo Originale:
+              {s.orig}
             </label>
             <textarea
               rows={8}
               value={original}
               onChange={(e) => setOriginal(e.target.value)}
-              placeholder="Incolla qui il testo o codice originale..."
+              placeholder={s.phOrig}
               className="mt-1.5 w-full font-mono text-xs rounded-xl border border-zinc-300 bg-zinc-50 p-3 text-zinc-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
             />
           </div>
 
           <div>
             <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-              Testo Modificato:
+              {s.mod}
             </label>
             <textarea
               rows={8}
               value={modified}
               onChange={(e) => setModified(e.target.value)}
-              placeholder="Incolla qui il testo o codice modificato..."
+              placeholder={s.phMod}
               className="mt-1.5 w-full font-mono text-xs rounded-xl border border-zinc-300 bg-zinc-50 p-3 text-zinc-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
             />
           </div>
@@ -113,12 +203,12 @@ export const TextDiffTool: React.FC = () => {
           <div className="mt-6 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-zinc-100/70 p-3 text-xs dark:bg-zinc-800/60">
               <div className="flex items-center gap-3">
-                <span className="font-semibold text-zinc-700 dark:text-zinc-300">Differenze rilevate:</span>
+                <span className="font-semibold text-zinc-700 dark:text-zinc-300">{s.found}</span>
                 <span className="inline-flex items-center rounded-md bg-emerald-100 px-2 py-0.5 font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-                  +{diffResult.additionsCount} aggiunte
+                  +{diffResult.additionsCount} {s.added}
                 </span>
                 <span className="inline-flex items-center rounded-md bg-red-100 px-2 py-0.5 font-bold text-red-700 dark:bg-red-950 dark:text-red-300">
-                  -{diffResult.deletionsCount} rimozioni
+                  -{diffResult.deletionsCount} {s.removed}
                 </span>
               </div>
 
@@ -127,7 +217,7 @@ export const TextDiffTool: React.FC = () => {
                 className="flex items-center gap-1 font-semibold text-zinc-600 hover:text-emerald-600 dark:text-zinc-400 dark:hover:text-emerald-400"
               >
                 {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-                <span>{copied ? "Copiato!" : "Copia Diff (Patch)"}</span>
+                <span>{copied ? s.copied : s.copy}</span>
               </button>
             </div>
 

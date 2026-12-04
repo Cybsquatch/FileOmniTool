@@ -6,8 +6,110 @@ import { mergePdfFiles } from "@/lib/client-engines/pdf-engine";
 import { formatBytes, sanitizeFileName } from "@/lib/security-guard";
 import { AdBanner } from "../ads/AdBanner";
 import { FileText, Download, Trash2, CheckCircle2, Loader2, RefreshCw } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    needTwo: "Aggiungi almeno due file PDF per avviare l'unione.",
+    err: "Errore durante l'elaborazione del PDF.",
+    drop: "Trascina qui i file PDF da unire (puoi selezionarne più di uno)",
+    selected: "File selezionati",
+    removeAll: "Rimuovi tutti",
+    remove: "Rimuovi",
+    merging: "Unione in corso nel browser...",
+    merge: "Unisci",
+    pdfFiles: "file PDF",
+    done: "Documento PDF unito con successo!",
+    finalSize: "Dimensione finale",
+    zero: "Zero dati trasferiti online",
+    download: "Scarica PDF unito",
+    another: "Unisci altri file",
+  },
+  en: {
+    needTwo: "Add at least two PDF files to merge.",
+    err: "Error while processing the PDF.",
+    drop: "Drop the PDF files to merge here (multiple selection supported)",
+    selected: "Selected files",
+    removeAll: "Remove all",
+    remove: "Remove",
+    merging: "Merging in your browser...",
+    merge: "Merge",
+    pdfFiles: "PDF files",
+    done: "PDF document merged successfully!",
+    finalSize: "Final size",
+    zero: "Zero data sent online",
+    download: "Download merged PDF",
+    another: "Merge more files",
+  },
+  es: {
+    needTwo: "Añade al menos dos archivos PDF para unirlos.",
+    err: "Error al procesar el PDF.",
+    drop: "Arrastra aquí los archivos PDF que quieres unir (admite selección múltiple)",
+    selected: "Archivos seleccionados",
+    removeAll: "Quitar todos",
+    remove: "Quitar",
+    merging: "Uniendo en el navegador...",
+    merge: "Unir",
+    pdfFiles: "archivos PDF",
+    done: "¡Documento PDF unido con éxito!",
+    finalSize: "Tamaño final",
+    zero: "Cero datos enviados online",
+    download: "Descargar PDF unido",
+    another: "Unir más archivos",
+  },
+  fr: {
+    needTwo: "Ajoutez au moins deux fichiers PDF pour les fusionner.",
+    err: "Erreur lors du traitement du PDF.",
+    drop: "Déposez ici les fichiers PDF à fusionner (sélection multiple possible)",
+    selected: "Fichiers sélectionnés",
+    removeAll: "Tout supprimer",
+    remove: "Supprimer",
+    merging: "Fusion en cours dans le navigateur...",
+    merge: "Fusionner",
+    pdfFiles: "fichiers PDF",
+    done: "Document PDF fusionné avec succès !",
+    finalSize: "Taille finale",
+    zero: "Aucune donnée envoyée en ligne",
+    download: "Télécharger le PDF fusionné",
+    another: "Fusionner d'autres fichiers",
+  },
+  de: {
+    needTwo: "Füge mindestens zwei PDF-Dateien zum Zusammenfügen hinzu.",
+    err: "Fehler bei der Verarbeitung des PDFs.",
+    drop: "PDF-Dateien zum Zusammenfügen hierher ziehen (Mehrfachauswahl möglich)",
+    selected: "Ausgewählte Dateien",
+    removeAll: "Alle entfernen",
+    remove: "Entfernen",
+    merging: "Wird im Browser zusammengefügt...",
+    merge: "Zusammenfügen:",
+    pdfFiles: "PDF-Dateien",
+    done: "PDF-Dokument erfolgreich zusammengefügt!",
+    finalSize: "Endgröße",
+    zero: "Keine Daten online übertragen",
+    download: "Zusammengefügtes PDF herunterladen",
+    another: "Weitere Dateien zusammenfügen",
+  },
+  pt: {
+    needTwo: "Adicione pelo menos dois arquivos PDF para juntá-los.",
+    err: "Erro ao processar o PDF.",
+    drop: "Arraste aqui os arquivos PDF que deseja juntar (seleção múltipla)",
+    selected: "Arquivos selecionados",
+    removeAll: "Remover todos",
+    remove: "Remover",
+    merging: "Juntando no navegador...",
+    merge: "Juntar",
+    pdfFiles: "arquivos PDF",
+    done: "Documento PDF unido com sucesso!",
+    finalSize: "Tamanho final",
+    zero: "Zero dados enviados online",
+    download: "Baixar PDF unido",
+    another: "Juntar mais arquivos",
+  },
+};
 
 export const PdfMergeTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [files, setFiles] = useState<File[]>([]);
   const [processing, setProcessing] = useState(false);
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
@@ -27,7 +129,7 @@ export const PdfMergeTool: React.FC = () => {
 
   const handleMerge = async () => {
     if (files.length < 2) {
-      setError("Aggiungi almeno due file PDF per avviare l'unione.");
+      setError(s.needTwo);
       return;
     }
 
@@ -42,7 +144,7 @@ export const PdfMergeTool: React.FC = () => {
       setDownloadUrl(url);
       setResultSize(blob.size);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Errore durante l'elaborazione del PDF.";
+      const msg = err instanceof Error ? err.message : s.err;
       setError(msg);
     } finally {
       setProcessing(false);
@@ -66,20 +168,20 @@ export const PdfMergeTool: React.FC = () => {
             multiple={true}
             maxSizeMB={150}
             onFilesSelected={handleFilesSelected}
-            helperText="Trascina qui i file PDF da unire (supporta selezione multipla)"
+            helperText={s.drop}
           />
 
           {files.length > 0 && (
             <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
               <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
                 <h4 className="text-sm font-semibold text-zinc-900 dark:text-white">
-                  File Selezionati ({files.length})
+                  {s.selected} ({files.length})
                 </h4>
                 <button
                   onClick={resetAll}
                   className="text-xs text-red-600 hover:underline dark:text-red-400"
                 >
-                  Rimuovi tutti
+                  {s.removeAll}
                 </button>
               </div>
 
@@ -96,7 +198,7 @@ export const PdfMergeTool: React.FC = () => {
                     <button
                       onClick={() => removeFile(idx)}
                       className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-red-600 dark:hover:bg-zinc-800"
-                      title="Rimuovi"
+                      title={s.remove}
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -119,12 +221,12 @@ export const PdfMergeTool: React.FC = () => {
                   {processing ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Unione in corso nel browser...</span>
+                      <span>{s.merging}</span>
                     </>
                   ) : (
                     <>
                       <FileText className="h-4 w-4" />
-                      <span>Unisci {files.length} File PDF</span>
+                      <span>{s.merge} {files.length} {s.pdfFiles}</span>
                     </>
                   )}
                 </button>
@@ -140,10 +242,10 @@ export const PdfMergeTool: React.FC = () => {
           </div>
 
           <h3 className="mt-4 text-lg font-bold text-zinc-900 dark:text-white">
-            Documento PDF Unito con Successo!
+            {s.done}
           </h3>
           <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-            Dimensione finale: {resultSize ? formatBytes(resultSize) : ""} • Zero dati trasferiti online
+            {s.finalSize}: {resultSize ? formatBytes(resultSize) : ""} • {s.zero}
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -153,14 +255,14 @@ export const PdfMergeTool: React.FC = () => {
               className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-7 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/30 transition hover:bg-emerald-700 active:scale-95"
             >
               <Download className="h-4 w-4" />
-              <span>Scarica PDF Unito</span>
+              <span>{s.download}</span>
             </a>
             <button
               onClick={resetAll}
               className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-4 py-3 text-xs font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Unisci altri file</span>
+              <span>{s.another}</span>
             </button>
           </div>
 

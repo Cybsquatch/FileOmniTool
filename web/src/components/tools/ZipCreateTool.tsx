@@ -6,10 +6,112 @@ import { createZipArchive } from "@/lib/client-engines/archive-engine";
 import { formatBytes, sanitizeFileName } from "@/lib/security-guard";
 import { AdBanner } from "../ads/AdBanner";
 import { FolderArchive, Download, Trash2, CheckCircle2, Loader2, RefreshCw } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    name: "archivio.zip",
+    addOne: "Aggiungi almeno un file da includere nell'archivio.",
+    err: "Errore durante la creazione dello ZIP.",
+    drop: "Trascina qui tutti i file che vuoi comprimere in uno ZIP",
+    inArchive: "File nell'archivio",
+    removeAll: "Rimuovi tutti",
+    zipName: "Nome del file ZIP:",
+    compressing: "Compressione ZIP...",
+    create: "Crea archivio ZIP",
+    files: "file",
+    done: "Archivio ZIP pronto!",
+    size: "Dimensione compressa",
+    download: "Scarica archivio ZIP",
+    another: "Crea un altro ZIP",
+  },
+  en: {
+    name: "archive.zip",
+    addOne: "Add at least one file to include in the archive.",
+    err: "Error while creating the ZIP.",
+    drop: "Drop all the files you want to compress into a ZIP here",
+    inArchive: "Files in the archive",
+    removeAll: "Remove all",
+    zipName: "ZIP file name:",
+    compressing: "Compressing ZIP...",
+    create: "Create ZIP archive",
+    files: "files",
+    done: "ZIP archive ready!",
+    size: "Compressed size",
+    download: "Download ZIP archive",
+    another: "Create another ZIP",
+  },
+  es: {
+    name: "archivo.zip",
+    addOne: "Añade al menos un archivo para incluir en el ZIP.",
+    err: "Error al crear el ZIP.",
+    drop: "Arrastra aquí todos los archivos que quieres comprimir en un ZIP",
+    inArchive: "Archivos en el ZIP",
+    removeAll: "Quitar todos",
+    zipName: "Nombre del archivo ZIP:",
+    compressing: "Comprimiendo ZIP...",
+    create: "Crear archivo ZIP",
+    files: "archivos",
+    done: "¡Archivo ZIP listo!",
+    size: "Tamaño comprimido",
+    download: "Descargar archivo ZIP",
+    another: "Crear otro ZIP",
+  },
+  fr: {
+    name: "archive.zip",
+    addOne: "Ajoutez au moins un fichier à inclure dans l'archive.",
+    err: "Erreur lors de la création du ZIP.",
+    drop: "Déposez ici tous les fichiers à compresser dans un ZIP",
+    inArchive: "Fichiers dans l'archive",
+    removeAll: "Tout supprimer",
+    zipName: "Nom du fichier ZIP :",
+    compressing: "Compression ZIP...",
+    create: "Créer l'archive ZIP",
+    files: "fichiers",
+    done: "Archive ZIP prête !",
+    size: "Taille compressée",
+    download: "Télécharger l'archive ZIP",
+    another: "Créer un autre ZIP",
+  },
+  de: {
+    name: "archiv.zip",
+    addOne: "Füge mindestens eine Datei für das Archiv hinzu.",
+    err: "Fehler beim Erstellen des ZIP.",
+    drop: "Alle Dateien, die du in ein ZIP packen willst, hierher ziehen",
+    inArchive: "Dateien im Archiv",
+    removeAll: "Alle entfernen",
+    zipName: "Name der ZIP-Datei:",
+    compressing: "ZIP wird komprimiert...",
+    create: "ZIP-Archiv erstellen",
+    files: "Dateien",
+    done: "ZIP-Archiv fertig!",
+    size: "Komprimierte Größe",
+    download: "ZIP-Archiv herunterladen",
+    another: "Weiteres ZIP erstellen",
+  },
+  pt: {
+    name: "arquivo.zip",
+    addOne: "Adicione pelo menos um arquivo para incluir no ZIP.",
+    err: "Erro ao criar o ZIP.",
+    drop: "Arraste aqui todos os arquivos que deseja compactar em um ZIP",
+    inArchive: "Arquivos no ZIP",
+    removeAll: "Remover todos",
+    zipName: "Nome do arquivo ZIP:",
+    compressing: "Compactando ZIP...",
+    create: "Criar arquivo ZIP",
+    files: "arquivos",
+    done: "Arquivo ZIP pronto!",
+    size: "Tamanho compactado",
+    download: "Baixar arquivo ZIP",
+    another: "Criar outro ZIP",
+  },
+};
 
 export const ZipCreateTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [files, setFiles] = useState<File[]>([]);
-  const [archiveName, setArchiveName] = useState("archivio.zip");
+  const [archiveName, setArchiveName] = useState(s.name);
   const [processing, setProcessing] = useState(false);
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [resultSize, setResultSize] = useState<number | null>(null);
@@ -28,7 +130,7 @@ export const ZipCreateTool: React.FC = () => {
 
   const handleCreateZip = async () => {
     if (files.length === 0) {
-      setError("Aggiungi almeno un file da includere nell'archivio.");
+      setError(s.addOne);
       return;
     }
 
@@ -42,7 +144,7 @@ export const ZipCreateTool: React.FC = () => {
       setDownloadUrl(url);
       setResultSize(zipBlob.size);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Errore durante la creazione dello ZIP.";
+      const msg = err instanceof Error ? err.message : s.err;
       setError(msg);
     } finally {
       setProcessing(false);
@@ -65,17 +167,17 @@ export const ZipCreateTool: React.FC = () => {
             multiple={true}
             maxSizeMB={100}
             onFilesSelected={handleFilesSelected}
-            helperText="Trascina qui tutti i file che vuoi comprimere in uno ZIP"
+            helperText={s.drop}
           />
 
           {files.length > 0 && (
             <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
               <div className="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
                 <h4 className="text-sm font-semibold text-zinc-900 dark:text-white">
-                  File nell&apos;Archivio ({files.length})
+                  {s.inArchive} ({files.length})
                 </h4>
                 <button onClick={resetAll} className="text-xs text-red-600 hover:underline">
-                  Rimuovi tutti
+                  {s.removeAll}
                 </button>
               </div>
 
@@ -100,7 +202,7 @@ export const ZipCreateTool: React.FC = () => {
 
               <div className="mt-5 border-t border-zinc-100 pt-4 dark:border-zinc-800">
                 <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                  Nome File ZIP:
+                  {s.zipName}
                 </label>
                 <input
                   type="text"
@@ -125,12 +227,12 @@ export const ZipCreateTool: React.FC = () => {
                   {processing ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Compressione ZIP...</span>
+                      <span>{s.compressing}</span>
                     </>
                   ) : (
                     <>
                       <FolderArchive className="h-4 w-4" />
-                      <span>Crea Archivio ZIP ({files.length} file)</span>
+                      <span>{s.create} ({files.length} {s.files})</span>
                     </>
                   )}
                 </button>
@@ -145,10 +247,10 @@ export const ZipCreateTool: React.FC = () => {
           </div>
 
           <h3 className="mt-4 text-lg font-bold text-zinc-900 dark:text-white">
-            Archivio ZIP Pronto!
+            {s.done}
           </h3>
           <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-            Dimensione compressa: {resultSize ? formatBytes(resultSize) : ""}
+            {s.size}: {resultSize ? formatBytes(resultSize) : ""}
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -158,14 +260,14 @@ export const ZipCreateTool: React.FC = () => {
               className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-7 py-3 text-sm font-bold text-white shadow-lg shadow-amber-600/30 transition hover:bg-amber-700 active:scale-95"
             >
               <Download className="h-4 w-4" />
-              <span>Scarica Archivio ZIP</span>
+              <span>{s.download}</span>
             </a>
             <button
               onClick={resetAll}
               className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-4 py-3 text-xs font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Crea un altro ZIP</span>
+              <span>{s.another}</span>
             </button>
           </div>
 

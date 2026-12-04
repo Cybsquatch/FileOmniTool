@@ -3,9 +3,105 @@
 import React, { useState } from "react";
 import { AdBanner } from "../ads/AdBanner";
 import { Type, Copy, Check, Download, Trash2 } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    sample: "Il successo di un sito web nasce dalla velocità e dalla privacy.",
+    chars: "caratteri",
+    words: "parole",
+    lines: "righe",
+    clear: "Svuota",
+    copied: "Copiato!",
+    copy: "Copia testo",
+    download: "Scarica .TXT",
+    placeholder: "Scrivi o incolla qui il testo da convertire...",
+    upper: "MAIUSCOLO",
+    lower: "minuscolo",
+    title: "Iniziali Maiuscole (Titolo)",
+    sentence: "Inizio frase maiuscolo",
+  },
+  en: {
+    sample: "A website's success comes from speed and privacy.",
+    chars: "characters",
+    words: "words",
+    lines: "lines",
+    clear: "Clear",
+    copied: "Copied!",
+    copy: "Copy text",
+    download: "Download .TXT",
+    placeholder: "Type or paste the text to convert here...",
+    upper: "UPPERCASE",
+    lower: "lowercase",
+    title: "Title Case",
+    sentence: "Sentence case",
+  },
+  es: {
+    sample: "El éxito de un sitio web nace de la velocidad y la privacidad.",
+    chars: "caracteres",
+    words: "palabras",
+    lines: "líneas",
+    clear: "Vaciar",
+    copied: "¡Copiado!",
+    copy: "Copiar texto",
+    download: "Descargar .TXT",
+    placeholder: "Escribe o pega aquí el texto que quieres convertir...",
+    upper: "MAYÚSCULAS",
+    lower: "minúsculas",
+    title: "Iniciales En Mayúscula (Título)",
+    sentence: "Tipo oración",
+  },
+  fr: {
+    sample: "Le succès d'un site web naît de la vitesse et de la confidentialité.",
+    chars: "caractères",
+    words: "mots",
+    lines: "lignes",
+    clear: "Vider",
+    copied: "Copié !",
+    copy: "Copier le texte",
+    download: "Télécharger .TXT",
+    placeholder: "Saisissez ou collez ici le texte à convertir...",
+    upper: "MAJUSCULES",
+    lower: "minuscules",
+    title: "Initiales En Majuscule (Titre)",
+    sentence: "Majuscule en début de phrase",
+  },
+  de: {
+    sample: "Der Erfolg einer Website beruht auf Geschwindigkeit und Datenschutz.",
+    chars: "Zeichen",
+    words: "Wörter",
+    lines: "Zeilen",
+    clear: "Leeren",
+    copied: "Kopiert!",
+    copy: "Text kopieren",
+    download: ".TXT herunterladen",
+    placeholder: "Text zum Umwandeln hier eingeben oder einfügen...",
+    upper: "GROSSBUCHSTABEN",
+    lower: "kleinbuchstaben",
+    title: "Wortanfänge Groß (Titel)",
+    sentence: "Satzanfang groß",
+  },
+  pt: {
+    sample: "O sucesso de um site nasce da velocidade e da privacidade.",
+    chars: "caracteres",
+    words: "palavras",
+    lines: "linhas",
+    clear: "Limpar",
+    copied: "Copiado!",
+    copy: "Copiar texto",
+    download: "Baixar .TXT",
+    placeholder: "Digite ou cole aqui o texto para converter...",
+    upper: "MAIÚSCULAS",
+    lower: "minúsculas",
+    title: "Iniciais Maiúsculas (Título)",
+    sentence: "Início de frase maiúsculo",
+  },
+};
 
 export const CaseConverterTool: React.FC = () => {
-  const [text, setText] = useState("Il successo di un sito web nasce dalla velocità e dalla privacy.");
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
+  const [text, setText] = useState(s.sample);
   const [copied, setCopied] = useState(false);
 
   // Conversion functions
@@ -107,7 +203,7 @@ export const CaseConverterTool: React.FC = () => {
               <Type className="h-4 w-4" />
             </span>
             <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-              {characters} caratteri • {words} parole • {lines} righe
+              {characters} {s.chars} • {words} {s.words} • {lines} {s.lines}
             </span>
           </div>
 
@@ -117,21 +213,21 @@ export const CaseConverterTool: React.FC = () => {
               className="flex items-center gap-1 rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               <Trash2 className="h-3.5 w-3.5 text-zinc-400" />
-              <span>Svuota</span>
+              <span>{s.clear}</span>
             </button>
             <button
               onClick={copyText}
               className="flex items-center gap-1 rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copied ? "Copiato!" : "Copia Testo"}</span>
+              <span>{copied ? s.copied : s.copy}</span>
             </button>
             <button
               onClick={downloadText}
               className="flex items-center gap-1 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 active:scale-95"
             >
               <Download className="h-3.5 w-3.5" />
-              <span>Scarica .TXT</span>
+              <span>{s.download}</span>
             </button>
           </div>
         </div>
@@ -142,7 +238,7 @@ export const CaseConverterTool: React.FC = () => {
             rows={7}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Scrivi o incolla qui il testo da convertire..."
+            placeholder={s.placeholder}
             className="w-full rounded-xl border border-zinc-300 bg-zinc-50 p-3 text-xs text-zinc-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
           />
         </div>
@@ -153,25 +249,25 @@ export const CaseConverterTool: React.FC = () => {
             onClick={toUpperCase}
             className="rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 text-xs font-semibold text-zinc-800 hover:border-indigo-300 hover:bg-indigo-50/50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-750"
           >
-            MAIUSCOLO
+            {s.upper}
           </button>
           <button
             onClick={toLowerCase}
             className="rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 text-xs font-semibold text-zinc-800 hover:border-indigo-300 hover:bg-indigo-50/50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-750"
           >
-            minuscolo
+            {s.lower}
           </button>
           <button
             onClick={toTitleCase}
             className="rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 text-xs font-semibold text-zinc-800 hover:border-indigo-300 hover:bg-indigo-50/50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-750"
           >
-            Iniziali Maiuscole (Titolo)
+            {s.title}
           </button>
           <button
             onClick={toSentenceCase}
             className="rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 text-xs font-semibold text-zinc-800 hover:border-indigo-300 hover:bg-indigo-50/50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-750"
           >
-            Inizio Frase Maiuscola
+            {s.sentence}
           </button>
           <button
             onClick={toCamelCase}

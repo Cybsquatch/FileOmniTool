@@ -4,8 +4,80 @@ import React, { useState, useRef, useEffect } from "react";
 import { Dropzone } from "./Dropzone";
 import { formatBytes, sanitizeFileName } from "@/lib/security-guard";
 import { Moon, Download, RefreshCw, CheckCircle2 } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    drop: "Trascina qui l'immagine di cui invertire i colori (effetto negativo)",
+    change: "Cambia foto",
+    preview: "Anteprima negativo (colori invertiti)",
+    save: "Scarica con colori invertiti",
+    done: "Colori invertiti con successo!",
+    finalSize: "Dimensione finale",
+    png: "Formato PNG ad alta fedeltà",
+    download: "Scarica immagine invertita",
+    another: "Inverti un'altra foto",
+  },
+  en: {
+    drop: "Drop the image here to invert its colors (negative effect)",
+    change: "Change photo",
+    preview: "Negative preview (inverted colors)",
+    save: "Download with inverted colors",
+    done: "Colors inverted successfully!",
+    finalSize: "Final size",
+    png: "High-fidelity PNG format",
+    download: "Download inverted image",
+    another: "Invert another photo",
+  },
+  es: {
+    drop: "Arrastra aquí la imagen para invertir sus colores (efecto negativo)",
+    change: "Cambiar foto",
+    preview: "Vista previa en negativo (colores invertidos)",
+    save: "Descargar con colores invertidos",
+    done: "¡Colores invertidos con éxito!",
+    finalSize: "Tamaño final",
+    png: "Formato PNG de alta fidelidad",
+    download: "Descargar imagen invertida",
+    another: "Invertir otra foto",
+  },
+  fr: {
+    drop: "Déposez ici l'image dont vous voulez inverser les couleurs (effet négatif)",
+    change: "Changer de photo",
+    preview: "Aperçu négatif (couleurs inversées)",
+    save: "Télécharger avec les couleurs inversées",
+    done: "Couleurs inversées avec succès !",
+    finalSize: "Taille finale",
+    png: "Format PNG haute fidélité",
+    download: "Télécharger l'image inversée",
+    another: "Inverser une autre photo",
+  },
+  de: {
+    drop: "Bild hierher ziehen, um die Farben umzukehren (Negativ-Effekt)",
+    change: "Foto ändern",
+    preview: "Negativ-Vorschau (umgekehrte Farben)",
+    save: "Mit umgekehrten Farben herunterladen",
+    done: "Farben erfolgreich umgekehrt!",
+    finalSize: "Endgröße",
+    png: "PNG-Format in hoher Qualität",
+    download: "Umgekehrtes Bild herunterladen",
+    another: "Weiteres Foto umkehren",
+  },
+  pt: {
+    drop: "Arraste aqui a imagem para inverter as cores (efeito negativo)",
+    change: "Trocar foto",
+    preview: "Prévia em negativo (cores invertidas)",
+    save: "Baixar com cores invertidas",
+    done: "Cores invertidas com sucesso!",
+    finalSize: "Tamanho final",
+    png: "Formato PNG de alta fidelidade",
+    download: "Baixar imagem invertida",
+    another: "Inverter outra foto",
+  },
+};
 
 export const ImageInvertTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [file, setFile] = useState<File | null>(null);
   const [imgElement, setImgElement] = useState<HTMLImageElement | null>(null);
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
@@ -80,7 +152,7 @@ export const ImageInvertTool: React.FC = () => {
             <Dropzone
               onFilesSelected={handleFilesSelected}
               accept="image/*"
-              helperText="Trascina qui l'immagine per invertire i colori (effetto negativo)"
+              helperText={s.drop}
             />
           ) : (
             <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -96,14 +168,14 @@ export const ImageInvertTool: React.FC = () => {
                   onClick={resetAll}
                   className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
                 >
-                  Cambia Foto
+                  {s.change}
                 </button>
               </div>
 
               {/* Preview Canvas */}
               <div className="mt-6">
                 <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                  Anteprima Negativo (Colori Invertiti)
+                  {s.preview}
                 </label>
                 <div className="mt-2 flex max-h-80 items-center justify-center overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 p-4 dark:border-zinc-800 dark:bg-zinc-950">
                   <canvas ref={canvasRef} className="max-h-72 max-w-full rounded shadow-sm" />
@@ -116,7 +188,7 @@ export const ImageInvertTool: React.FC = () => {
                   className="flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-2.5 font-semibold text-white shadow-sm hover:bg-emerald-500"
                 >
                   <Moon className="h-4 w-4" />
-                  <span>Scarica con Colori Invertiti</span>
+                  <span>{s.save}</span>
                 </button>
               </div>
             </div>
@@ -128,10 +200,10 @@ export const ImageInvertTool: React.FC = () => {
             <CheckCircle2 className="h-6 w-6" />
           </div>
           <h3 className="mt-4 text-xl font-bold text-zinc-900 dark:text-white">
-            Colori Invertiti con Successo!
+            {s.done}
           </h3>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-            Dimensione finale: {resultSize ? formatBytes(resultSize) : ""} • Formato PNG Alta Fedeltà
+            {s.finalSize}: {resultSize ? formatBytes(resultSize) : ""} • {s.png}
           </p>
 
           <div className="mt-6 flex flex-wrap justify-center gap-4">
@@ -141,14 +213,14 @@ export const ImageInvertTool: React.FC = () => {
               className="flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white shadow-md hover:bg-emerald-500"
             >
               <Download className="h-4 w-4" />
-              <span>Scarica Immagine Invertita</span>
+              <span>{s.download}</span>
             </a>
             <button
               onClick={resetAll}
               className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-5 py-3 font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               <RefreshCw className="h-4 w-4" />
-              <span>Inverti un'Altra Foto</span>
+              <span>{s.another}</span>
             </button>
           </div>
         </div>

@@ -55,13 +55,13 @@ export const WAVE4_TOOLS: ToolDefinition[] = [
         "Drag & drop or select the PDF file you wish to sign.",
         "Draw your signature with mouse/finger, type your initials, or upload an image.",
         "Select the page, placement position, and scale for your signature.",
-        "Click 'Firma e Scarica PDF' to assemble and download your signed document."
+        "Click 'Sign and download PDF' to assemble and download your signed document."
       ],
       it: [
         "Trascina o seleziona il documento PDF che desideri firmare.",
         "Disegna la tua firma a mano libera, digitala con font corsivo o carica un'immagine.",
         "Scegli la pagina su cui applicare la firma, la posizione desiderata e la dimensione.",
-        "Clicca su 'Firma e Scarica PDF' per generare e scaricare il documento firmato."
+        "Clicca su 'Firma e scarica il PDF' per generare e scaricare il documento firmato."
       ]
     },
     faq: {

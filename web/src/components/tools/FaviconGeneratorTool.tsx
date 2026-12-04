@@ -6,6 +6,88 @@ import { Dropzone } from "./Dropzone";
 import { formatBytes } from "@/lib/security-guard";
 import { AdBanner } from "../ads/AdBanner";
 import { Sparkles, Download, Copy, Check, RefreshCw, Loader2, Globe, Monitor } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    drop: "Carica il tuo logo o icona (PNG, JPG, SVG, WebP) per generare tutte le dimensioni favicon",
+    generatedFor: "Pacchetto favicon generato per:",
+    another: "Carica un'altra immagine",
+    tabPreview: "Anteprima della scheda del browser in tempo reale",
+    mySite: "Il mio sito web | Home",
+    ready: "Pacchetto favicon completo pronto!",
+    includes: "Include favicon.ico, 16x16, 32x32, 180x180, 192x192, 512x512 e il codice HTML.",
+    downloadAll: "Scarica tutto (.ZIP -",
+    tags: "Tag HTML per il tuo sito (incolla tra <head> e </head>)",
+    copied: "Copiato!",
+    copy: "Copia HTML",
+  },
+  en: {
+    drop: "Upload your logo or icon (PNG, JPG, SVG, WebP) to generate every favicon size",
+    generatedFor: "Favicon package generated for:",
+    another: "Upload another image",
+    tabPreview: "Live browser tab preview",
+    mySite: "My Website | Home",
+    ready: "Complete favicon package ready!",
+    includes: "Includes favicon.ico, 16x16, 32x32, 180x180, 192x192, 512x512 and the HTML code.",
+    downloadAll: "Download all (.ZIP -",
+    tags: "HTML tags for your site (paste between <head> and </head>)",
+    copied: "Copied!",
+    copy: "Copy HTML",
+  },
+  es: {
+    drop: "Sube tu logo o icono (PNG, JPG, SVG, WebP) para generar todos los tamaños de favicon",
+    generatedFor: "Paquete de favicon generado para:",
+    another: "Subir otra imagen",
+    tabPreview: "Vista previa de la pestaña del navegador en tiempo real",
+    mySite: "Mi sitio web | Inicio",
+    ready: "¡Paquete de favicon completo listo!",
+    includes: "Incluye favicon.ico, 16x16, 32x32, 180x180, 192x192, 512x512 y el código HTML.",
+    downloadAll: "Descargar todo (.ZIP -",
+    tags: "Etiquetas HTML para tu sitio (pégalas entre <head> y </head>)",
+    copied: "¡Copiado!",
+    copy: "Copiar HTML",
+  },
+  fr: {
+    drop: "Importez votre logo ou icône (PNG, JPG, SVG, WebP) pour générer toutes les tailles de favicon",
+    generatedFor: "Pack de favicons généré pour :",
+    another: "Importer une autre image",
+    tabPreview: "Aperçu de l'onglet du navigateur en temps réel",
+    mySite: "Mon site web | Accueil",
+    ready: "Pack de favicons complet prêt !",
+    includes: "Comprend favicon.ico, 16x16, 32x32, 180x180, 192x192, 512x512 et le code HTML.",
+    downloadAll: "Tout télécharger (.ZIP -",
+    tags: "Balises HTML pour votre site (à coller entre <head> et </head>)",
+    copied: "Copié !",
+    copy: "Copier le HTML",
+  },
+  de: {
+    drop: "Lade dein Logo oder Icon hoch (PNG, JPG, SVG, WebP), um alle Favicon-Größen zu erzeugen",
+    generatedFor: "Favicon-Paket erstellt für:",
+    another: "Anderes Bild hochladen",
+    tabPreview: "Live-Vorschau des Browser-Tabs",
+    mySite: "Meine Website | Startseite",
+    ready: "Komplettes Favicon-Paket fertig!",
+    includes: "Enthält favicon.ico, 16x16, 32x32, 180x180, 192x192, 512x512 und den HTML-Code.",
+    downloadAll: "Alles herunterladen (.ZIP -",
+    tags: "HTML-Tags für deine Website (zwischen <head> und </head> einfügen)",
+    copied: "Kopiert!",
+    copy: "HTML kopieren",
+  },
+  pt: {
+    drop: "Envie seu logo ou ícone (PNG, JPG, SVG, WebP) para gerar todos os tamanhos de favicon",
+    generatedFor: "Pacote de favicon gerado para:",
+    another: "Enviar outra imagem",
+    tabPreview: "Prévia da aba do navegador em tempo real",
+    mySite: "Meu site | Início",
+    ready: "Pacote de favicon completo pronto!",
+    includes: "Inclui favicon.ico, 16x16, 32x32, 180x180, 192x192, 512x512 e o código HTML.",
+    downloadAll: "Baixar tudo (.ZIP -",
+    tags: "Tags HTML para o seu site (cole entre <head> e </head>)",
+    copied: "Copiado!",
+    copy: "Copiar HTML",
+  },
+};
 
 interface IconSizeDef {
   name: string;
@@ -23,6 +105,8 @@ const ICON_SIZES: IconSizeDef[] = [
 ];
 
 export const FaviconGeneratorTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [sourceFile, setSourceFile] = useState<File | null>(null);
   const [sourceUrl, setSourceUrl] = useState<string | null>(null);
   const [generatedIcons, setGeneratedIcons] = useState<{ name: string; size: number; url: string; blob: Blob }[]>([]);
@@ -126,7 +210,7 @@ export const FaviconGeneratorTool: React.FC = () => {
             accept="image/png,image/jpeg,image/svg+xml,image/webp,.png,.jpg,.jpeg,.svg,.webp"
             maxSizeMB={25}
             multiple={false}
-            helperText="Carica il tuo logo o icona (PNG, JPG, SVG, WebP) per generare tutte le dimensioni favicon"
+            helperText={s.drop}
           />
         ) : (
           <div className="space-y-6">
@@ -134,7 +218,7 @@ export const FaviconGeneratorTool: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-emerald-500" />
                 <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                  Favicon Pacchetto Generato per: {sourceFile.name}
+                  {s.generatedFor} {sourceFile.name}
                 </span>
               </div>
               <button
@@ -142,7 +226,7 @@ export const FaviconGeneratorTool: React.FC = () => {
                 className="flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
-                <span>Carica altra immagine</span>
+                <span>{s.another}</span>
               </button>
             </div>
 
@@ -151,7 +235,7 @@ export const FaviconGeneratorTool: React.FC = () => {
               <div className="rounded-xl border border-zinc-200 bg-zinc-100/70 p-4 dark:border-zinc-800 dark:bg-zinc-950/70">
                 <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-zinc-500">
                   <Monitor className="h-3.5 w-3.5 text-emerald-500" />
-                  <span>Anteprima Browser Tab in tempo reale</span>
+                  <span>{s.tabPreview}</span>
                 </div>
                 <div className="inline-flex items-center gap-2.5 rounded-t-lg border-t border-x border-zinc-300 bg-white px-3.5 py-2 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
                   <img
@@ -160,7 +244,7 @@ export const FaviconGeneratorTool: React.FC = () => {
                     className="h-4 w-4 rounded-xs"
                   />
                   <span className="text-xs font-medium text-zinc-800 dark:text-zinc-200">
-                    Il Mio Sito Web | Home
+                    {s.mySite}
                   </span>
                   <span className="text-xs text-zinc-400">×</span>
                 </div>
@@ -172,10 +256,10 @@ export const FaviconGeneratorTool: React.FC = () => {
               <div className="flex flex-col gap-3 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-emerald-950 dark:bg-emerald-950/20">
                 <div>
                   <h4 className="text-sm font-bold text-emerald-900 dark:text-emerald-300">
-                    Pacchetto Completo Favicon Pronto!
+                    {s.ready}
                   </h4>
                   <p className="text-xs text-emerald-700 dark:text-emerald-400">
-                    Include favicon.ico, 16x16, 32x32, 180x180, 192x192, 512x512 e codice HTML.
+                    {s.includes}
                   </p>
                 </div>
                 <a
@@ -184,7 +268,7 @@ export const FaviconGeneratorTool: React.FC = () => {
                   className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow hover:bg-emerald-500"
                 >
                   <Download className="h-4 w-4" />
-                  <span>Scarica Tutto (.ZIP - {zipSize ? formatBytes(zipSize) : ""})</span>
+                  <span>{s.downloadAll} {zipSize ? formatBytes(zipSize) : ""})</span>
                 </a>
               </div>
             )}
@@ -225,7 +309,7 @@ export const FaviconGeneratorTool: React.FC = () => {
             <div className="rounded-xl border border-zinc-200 bg-zinc-900 p-4 text-white">
               <div className="mb-2 flex items-center justify-between">
                 <span className="text-xs font-mono font-medium text-zinc-400">
-                  Tag HTML per il tuo sito (incolla tra &lt;head&gt; e &lt;/head&gt;)
+                  {s.tags}
                 </span>
                 <button
                   onClick={copySnippet}
@@ -234,12 +318,12 @@ export const FaviconGeneratorTool: React.FC = () => {
                   {copiedCode ? (
                     <>
                       <Check className="h-3 w-3 text-emerald-400" />
-                      <span>Copiato!</span>
+                      <span>{s.copied}</span>
                     </>
                   ) : (
                     <>
                       <Copy className="h-3 w-3" />
-                      <span>Copia HTML</span>
+                      <span>{s.copy}</span>
                     </>
                   )}
                 </button>

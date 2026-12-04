@@ -4,10 +4,148 @@ import React, { useState, useRef, useEffect } from "react";
 import { Dropzone } from "./Dropzone";
 import { formatBytes, sanitizeFileName } from "@/lib/security-guard";
 import { Crop, Download, RefreshCw, CheckCircle2 } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    drop: "Trascina qui l'immagine che vuoi ritagliare",
+    change: "Cambia foto",
+    ratio: "Proporzioni del ritaglio (aspect ratio)",
+    square: "1:1 Quadrato (avatar/post)",
+    wide: "16:9 Panoramico (YouTube)",
+    vertical: "9:16 Verticale (Stories/Reels)",
+    classic: "4:3 Classico",
+    free: "Libero",
+    x: "Posizione orizzontale (X)",
+    y: "Posizione verticale (Y)",
+    width: "Larghezza ritaglio",
+    height: "Altezza ritaglio",
+    preview: "Anteprima ritaglio",
+    format: "Formato:",
+    crop: "Ritaglia e salva",
+    done: "Immagine ritagliata con successo!",
+    finalSize: "Dimensione finale",
+    inBrowser: "100% nel browser",
+    download: "Scarica immagine ritagliata",
+    another: "Ritaglia un'altra foto",
+  },
+  en: {
+    drop: "Drop the image you want to crop here",
+    change: "Change photo",
+    ratio: "Crop proportions (aspect ratio)",
+    square: "1:1 Square (avatar/post)",
+    wide: "16:9 Widescreen (YouTube)",
+    vertical: "9:16 Vertical (Stories/Reels)",
+    classic: "4:3 Classic",
+    free: "Free",
+    x: "Horizontal position (X)",
+    y: "Vertical position (Y)",
+    width: "Crop width",
+    height: "Crop height",
+    preview: "Crop preview",
+    format: "Format:",
+    crop: "Crop and save",
+    done: "Image cropped successfully!",
+    finalSize: "Final size",
+    inBrowser: "100% in-browser",
+    download: "Download cropped image",
+    another: "Crop another photo",
+  },
+  es: {
+    drop: "Arrastra aquí la imagen que quieres recortar",
+    change: "Cambiar foto",
+    ratio: "Proporciones del recorte (relación de aspecto)",
+    square: "1:1 Cuadrado (avatar/post)",
+    wide: "16:9 Panorámico (YouTube)",
+    vertical: "9:16 Vertical (Stories/Reels)",
+    classic: "4:3 Clásico",
+    free: "Libre",
+    x: "Posición horizontal (X)",
+    y: "Posición vertical (Y)",
+    width: "Ancho del recorte",
+    height: "Alto del recorte",
+    preview: "Vista previa del recorte",
+    format: "Formato:",
+    crop: "Recortar y guardar",
+    done: "¡Imagen recortada con éxito!",
+    finalSize: "Tamaño final",
+    inBrowser: "100% en el navegador",
+    download: "Descargar imagen recortada",
+    another: "Recortar otra foto",
+  },
+  fr: {
+    drop: "Déposez ici l'image à recadrer",
+    change: "Changer de photo",
+    ratio: "Proportions du recadrage (format)",
+    square: "1:1 Carré (avatar/post)",
+    wide: "16:9 Panoramique (YouTube)",
+    vertical: "9:16 Vertical (Stories/Reels)",
+    classic: "4:3 Classique",
+    free: "Libre",
+    x: "Position horizontale (X)",
+    y: "Position verticale (Y)",
+    width: "Largeur du recadrage",
+    height: "Hauteur du recadrage",
+    preview: "Aperçu du recadrage",
+    format: "Format :",
+    crop: "Recadrer et enregistrer",
+    done: "Image recadrée avec succès !",
+    finalSize: "Taille finale",
+    inBrowser: "100 % dans le navigateur",
+    download: "Télécharger l'image recadrée",
+    another: "Recadrer une autre photo",
+  },
+  de: {
+    drop: "Bild zum Zuschneiden hierher ziehen",
+    change: "Foto ändern",
+    ratio: "Seitenverhältnis des Zuschnitts",
+    square: "1:1 Quadrat (Avatar/Post)",
+    wide: "16:9 Breitbild (YouTube)",
+    vertical: "9:16 Hochformat (Stories/Reels)",
+    classic: "4:3 Klassisch",
+    free: "Frei",
+    x: "Horizontale Position (X)",
+    y: "Vertikale Position (Y)",
+    width: "Breite des Zuschnitts",
+    height: "Höhe des Zuschnitts",
+    preview: "Zuschnitt-Vorschau",
+    format: "Format:",
+    crop: "Zuschneiden und speichern",
+    done: "Bild erfolgreich zugeschnitten!",
+    finalSize: "Endgröße",
+    inBrowser: "100 % im Browser",
+    download: "Zugeschnittenes Bild herunterladen",
+    another: "Weiteres Foto zuschneiden",
+  },
+  pt: {
+    drop: "Arraste aqui a imagem que deseja recortar",
+    change: "Trocar foto",
+    ratio: "Proporções do recorte (aspect ratio)",
+    square: "1:1 Quadrado (avatar/post)",
+    wide: "16:9 Panorâmico (YouTube)",
+    vertical: "9:16 Vertical (Stories/Reels)",
+    classic: "4:3 Clássico",
+    free: "Livre",
+    x: "Posição horizontal (X)",
+    y: "Posição vertical (Y)",
+    width: "Largura do recorte",
+    height: "Altura do recorte",
+    preview: "Prévia do recorte",
+    format: "Formato:",
+    crop: "Recortar e salvar",
+    done: "Imagem recortada com sucesso!",
+    finalSize: "Tamanho final",
+    inBrowser: "100% no navegador",
+    download: "Baixar imagem recortada",
+    another: "Recortar outra foto",
+  },
+};
 
 type AspectRatioMode = "free" | "1:1" | "16:9" | "9:16" | "4:3";
 
 export const ImageCropTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [file, setFile] = useState<File | null>(null);
   const [imgElement, setImgElement] = useState<HTMLImageElement | null>(null);
   const [aspectRatio, setAspectRatio] = useState<AspectRatioMode>("1:1");
@@ -117,7 +255,7 @@ export const ImageCropTool: React.FC = () => {
             <Dropzone
               onFilesSelected={handleFilesSelected}
               accept="image/*"
-              helperText="Trascina qui l'immagine che desideri ritagliare"
+              helperText={s.drop}
             />
           ) : (
             <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -133,22 +271,22 @@ export const ImageCropTool: React.FC = () => {
                   onClick={resetAll}
                   className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
                 >
-                  Cambia Foto
+                  {s.change}
                 </button>
               </div>
 
               {/* Aspect Ratio Selector */}
               <div className="mt-6">
                 <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                  Proporzioni Ritaglio (Aspect Ratio)
+                  {s.ratio}
                 </label>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {[
-                    { id: "1:1", label: "1:1 Quadrato (Avatar/Post)" },
-                    { id: "16:9", label: "16:9 Panoramico (YouTube)" },
-                    { id: "9:16", label: "9:16 Verticale (Stories/Reels)" },
-                    { id: "4:3", label: "4:3 Classico" },
-                    { id: "free", label: "Libero" },
+                    { id: "1:1", label: s.square },
+                    { id: "16:9", label: s.wide },
+                    { id: "9:16", label: s.vertical },
+                    { id: "4:3", label: s.classic },
+                    { id: "free", label: s.free },
                   ].map((ratio) => (
                     <button
                       key={ratio.id}
@@ -170,7 +308,7 @@ export const ImageCropTool: React.FC = () => {
               <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <div className="flex justify-between text-xs text-zinc-500">
-                    <span>Posizione Orizzontale (X)</span>
+                    <span>{s.x}</span>
                     <span>{cropX}%</span>
                   </div>
                   <input
@@ -185,7 +323,7 @@ export const ImageCropTool: React.FC = () => {
 
                 <div>
                   <div className="flex justify-between text-xs text-zinc-500">
-                    <span>Posizione Verticale (Y)</span>
+                    <span>{s.y}</span>
                     <span>{cropY}%</span>
                   </div>
                   <input
@@ -200,7 +338,7 @@ export const ImageCropTool: React.FC = () => {
 
                 <div>
                   <div className="flex justify-between text-xs text-zinc-500">
-                    <span>Larghezza Taglio</span>
+                    <span>{s.width}</span>
                     <span>{cropWidth}%</span>
                   </div>
                   <input
@@ -215,7 +353,7 @@ export const ImageCropTool: React.FC = () => {
 
                 <div>
                   <div className="flex justify-between text-xs text-zinc-500">
-                    <span>Altezza Taglio</span>
+                    <span>{s.height}</span>
                     <span>{cropHeight}%</span>
                   </div>
                   <input
@@ -232,7 +370,7 @@ export const ImageCropTool: React.FC = () => {
               {/* Live Preview Canvas */}
               <div className="mt-6">
                 <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                  Anteprima Ritaglio
+                  {s.preview}
                 </label>
                 <div className="mt-2 flex max-h-80 items-center justify-center overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 p-4 dark:border-zinc-800 dark:bg-zinc-950">
                   <canvas ref={previewCanvasRef} className="max-h-72 max-w-full rounded shadow-sm" />
@@ -241,7 +379,7 @@ export const ImageCropTool: React.FC = () => {
 
               <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-zinc-500">Formato:</span>
+                  <span className="text-xs font-semibold text-zinc-500">{s.format}</span>
                   <select
                     value={targetFormat}
                     onChange={(e) => setTargetFormat(e.target.value as typeof targetFormat)}
@@ -258,7 +396,7 @@ export const ImageCropTool: React.FC = () => {
                   className="flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-2.5 font-semibold text-white shadow-sm hover:bg-emerald-500"
                 >
                   <Crop className="h-4 w-4" />
-                  <span>Ritaglia e Salva</span>
+                  <span>{s.crop}</span>
                 </button>
               </div>
             </div>
@@ -270,10 +408,10 @@ export const ImageCropTool: React.FC = () => {
             <CheckCircle2 className="h-6 w-6" />
           </div>
           <h3 className="mt-4 text-xl font-bold text-zinc-900 dark:text-white">
-            Immagine Ritagliata con Successo!
+            {s.done}
           </h3>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-            Dimensione finale: {resultSize ? formatBytes(resultSize) : ""} • 100% In-Browser
+            {s.finalSize}: {resultSize ? formatBytes(resultSize) : ""} • {s.inBrowser}
           </p>
 
           <div className="mt-6 flex flex-wrap justify-center gap-4">
@@ -283,14 +421,14 @@ export const ImageCropTool: React.FC = () => {
               className="flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white shadow-md hover:bg-emerald-500"
             >
               <Download className="h-4 w-4" />
-              <span>Scarica Immagine Ritagliata</span>
+              <span>{s.download}</span>
             </a>
             <button
               onClick={resetAll}
               className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-5 py-3 font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               <RefreshCw className="h-4 w-4" />
-              <span>Ritaglia un'Altra Foto</span>
+              <span>{s.another}</span>
             </button>
           </div>
         </div>

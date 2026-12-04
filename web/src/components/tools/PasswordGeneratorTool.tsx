@@ -1,8 +1,156 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { AdBanner } from "../ads/AdBanner";
 import { KeyRound, Copy, Check, RefreshCw, ShieldCheck, ShieldAlert, Sparkles } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    random: "Password casuale (caratteri)",
+    pass: "Passphrase (parole memorizzabili)",
+    regen: "Rigenera",
+    copied: "Copiata!",
+    copy: "Copia password",
+    strength: "Forza:",
+    bits: "bit di entropia",
+    engine: "Generatore crittografico hardware WebCrypto",
+    length: "Lunghezza in caratteri:",
+    upper: "Lettere maiuscole (A-Z)",
+    lower: "Lettere minuscole (a-z)",
+    numbers: "Numeri (0-9)",
+    symbols: "Simboli speciali (!@#$%...)",
+    ambig: "Escludi caratteri ambigui simili (es. 0, O, l, 1, I)",
+    wordCount: "Numero di parole:",
+    sep: "Separatore tra parole:",
+    space: "Spazio",
+    weak: "Debole",
+    medium: "Media",
+    strong: "Forte",
+    max: "Inviolabile (sicurezza militare)",
+    words: "albero,pietra,fiume,stella,castello,drago,vento,luce,ombra,strada,orizzonte,tempo,falco,onda,tempesta,fuoco,fiore,notte,giorno,bosco,pianeta,isola,viaggio,silenzio,nuvola,tuono,vetta,abisso,musica,poesia,cristallo,cometa",
+  },
+  en: {
+    random: "Random password (characters)",
+    pass: "Passphrase (memorable words)",
+    regen: "Regenerate",
+    copied: "Copied!",
+    copy: "Copy password",
+    strength: "Strength:",
+    bits: "bits of entropy",
+    engine: "Hardware WebCrypto cryptographic generator",
+    length: "Length in characters:",
+    upper: "Uppercase letters (A-Z)",
+    lower: "Lowercase letters (a-z)",
+    numbers: "Numbers (0-9)",
+    symbols: "Special symbols (!@#$%...)",
+    ambig: "Exclude look-alike characters (e.g. 0, O, l, 1, I)",
+    wordCount: "Number of words:",
+    sep: "Word separator:",
+    space: "Space",
+    weak: "Weak",
+    medium: "Medium",
+    strong: "Strong",
+    max: "Unbreakable (military grade)",
+    words: "tree,stone,river,star,castle,dragon,wind,light,shadow,road,horizon,time,falcon,wave,storm,fire,flower,night,day,forest,planet,island,journey,silence,cloud,thunder,summit,abyss,music,poetry,crystal,comet",
+  },
+  es: {
+    random: "Contraseña aleatoria (caracteres)",
+    pass: "Frase de contraseña (palabras fáciles de recordar)",
+    regen: "Regenerar",
+    copied: "¡Copiada!",
+    copy: "Copiar contraseña",
+    strength: "Seguridad:",
+    bits: "bits de entropía",
+    engine: "Generador criptográfico por hardware WebCrypto",
+    length: "Longitud en caracteres:",
+    upper: "Letras mayúsculas (A-Z)",
+    lower: "Letras minúsculas (a-z)",
+    numbers: "Números (0-9)",
+    symbols: "Símbolos especiales (!@#$%...)",
+    ambig: "Excluir caracteres ambiguos parecidos (p. ej. 0, O, l, 1, I)",
+    wordCount: "Número de palabras:",
+    sep: "Separador entre palabras:",
+    space: "Espacio",
+    weak: "Débil",
+    medium: "Media",
+    strong: "Fuerte",
+    max: "Inviolable (nivel militar)",
+    words: "arbol,piedra,rio,estrella,castillo,dragon,viento,luz,sombra,camino,horizonte,tiempo,halcon,ola,tormenta,fuego,flor,noche,dia,bosque,planeta,isla,viaje,silencio,nube,trueno,cumbre,abismo,musica,poesia,cristal,cometa",
+  },
+  fr: {
+    random: "Mot de passe aléatoire (caractères)",
+    pass: "Phrase de passe (mots faciles à retenir)",
+    regen: "Régénérer",
+    copied: "Copié !",
+    copy: "Copier le mot de passe",
+    strength: "Robustesse :",
+    bits: "bits d'entropie",
+    engine: "Générateur cryptographique matériel WebCrypto",
+    length: "Longueur en caractères :",
+    upper: "Lettres majuscules (A-Z)",
+    lower: "Lettres minuscules (a-z)",
+    numbers: "Chiffres (0-9)",
+    symbols: "Symboles spéciaux (!@#$%...)",
+    ambig: "Exclure les caractères ambigus (ex. 0, O, l, 1, I)",
+    wordCount: "Nombre de mots :",
+    sep: "Séparateur entre les mots :",
+    space: "Espace",
+    weak: "Faible",
+    medium: "Moyen",
+    strong: "Fort",
+    max: "Inviolable (niveau militaire)",
+    words: "arbre,pierre,fleuve,etoile,chateau,dragon,vent,lumiere,ombre,route,horizon,temps,faucon,vague,tempete,feu,fleur,nuit,jour,foret,planete,ile,voyage,silence,nuage,tonnerre,sommet,abime,musique,poesie,cristal,comete",
+  },
+  de: {
+    random: "Zufälliges Passwort (Zeichen)",
+    pass: "Passphrase (einprägsame Wörter)",
+    regen: "Neu generieren",
+    copied: "Kopiert!",
+    copy: "Passwort kopieren",
+    strength: "Stärke:",
+    bits: "Bit Entropie",
+    engine: "Kryptografischer Hardware-Generator (WebCrypto)",
+    length: "Länge in Zeichen:",
+    upper: "Großbuchstaben (A-Z)",
+    lower: "Kleinbuchstaben (a-z)",
+    numbers: "Ziffern (0-9)",
+    symbols: "Sonderzeichen (!@#$%...)",
+    ambig: "Ähnlich aussehende Zeichen ausschließen (z. B. 0, O, l, 1, I)",
+    wordCount: "Anzahl der Wörter:",
+    sep: "Trennzeichen zwischen Wörtern:",
+    space: "Leerzeichen",
+    weak: "Schwach",
+    medium: "Mittel",
+    strong: "Stark",
+    max: "Unknackbar (Militärniveau)",
+    words: "baum,stein,fluss,stern,burg,drache,wind,licht,schatten,strasse,horizont,zeit,falke,welle,sturm,feuer,blume,nacht,tag,wald,planet,insel,reise,stille,wolke,donner,gipfel,abgrund,musik,poesie,kristall,komet",
+  },
+  pt: {
+    random: "Senha aleatória (caracteres)",
+    pass: "Frase-senha (palavras fáceis de lembrar)",
+    regen: "Gerar novamente",
+    copied: "Copiada!",
+    copy: "Copiar senha",
+    strength: "Força:",
+    bits: "bits de entropia",
+    engine: "Gerador criptográfico de hardware WebCrypto",
+    length: "Comprimento em caracteres:",
+    upper: "Letras maiúsculas (A-Z)",
+    lower: "Letras minúsculas (a-z)",
+    numbers: "Números (0-9)",
+    symbols: "Símbolos especiais (!@#$%...)",
+    ambig: "Excluir caracteres ambíguos parecidos (ex.: 0, O, l, 1, I)",
+    wordCount: "Número de palavras:",
+    sep: "Separador entre palavras:",
+    space: "Espaço",
+    weak: "Fraca",
+    medium: "Média",
+    strong: "Forte",
+    max: "Inviolável (nível militar)",
+    words: "arvore,pedra,rio,estrela,castelo,dragao,vento,luz,sombra,estrada,horizonte,tempo,falcao,onda,tempestade,fogo,flor,noite,dia,floresta,planeta,ilha,viagem,silencio,nuvem,trovao,cume,abismo,musica,poesia,cristal,cometa",
+  },
+};
 
 const UPPERCASE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const LOWERCASE = "abcdefghijklmnopqrstuvwxyz";
@@ -10,14 +158,11 @@ const NUMBERS = "0123456789";
 const SYMBOLS = "!@#$%^&*()_+-=[]{}|;:,.<>?";
 const AMBIGUOUS = "0O1lI";
 
-const PASSPHRASE_WORDS = [
-  "albero", "pietra", "fiume", "stella", "castello", "drago", "vento", "luce",
-  "ombra", "strada", "orizzonte", "tempo", "falco", "onda", "tempesta", "fuoco",
-  "fiore", "notte", "giorno", "bosco", "pianeta", "isola", "viaggio", "silenzio",
-  "nuvola", "tuono", "vetta", "abisso", "musica", "poesia", "cristallo", "cometa"
-];
 
 export const PasswordGeneratorTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
+  const PASSPHRASE_WORDS = useMemo(() => s.words.split(","), [s.words]);
   const [mode, setMode] = useState<"random" | "passphrase">("random");
   const [length, setLength] = useState(16);
   const [includeUpper, setIncludeUpper] = useState(true);
@@ -66,7 +211,7 @@ export const PasswordGeneratorTool: React.FC = () => {
     }
 
     setPassword(res);
-  }, [mode, length, includeUpper, includeLower, includeNumbers, includeSymbols, excludeAmbiguous, wordCount, separator]);
+  }, [mode, PASSPHRASE_WORDS, length, includeUpper, includeLower, includeNumbers, includeSymbols, excludeAmbiguous, wordCount, separator]);
 
   useEffect(() => {
     generatePassword();
@@ -98,10 +243,10 @@ export const PasswordGeneratorTool: React.FC = () => {
   const entropy = calculateEntropy();
 
   const getStrengthLabel = (bits: number) => {
-    if (bits < 45) return { label: "Debole", color: "text-red-500", bg: "bg-red-500", pct: 25 };
-    if (bits < 65) return { label: "Media", color: "text-amber-500", bg: "bg-amber-500", pct: 50 };
-    if (bits < 85) return { label: "Forte", color: "text-emerald-500", bg: "bg-emerald-500", pct: 75 };
-    return { label: "Inviolabile (Sicurezza Militare)", color: "text-emerald-600", bg: "bg-emerald-600", pct: 100 };
+    if (bits < 45) return { label: s.weak, color: "text-red-500", bg: "bg-red-500", pct: 25 };
+    if (bits < 65) return { label: s.medium, color: "text-amber-500", bg: "bg-amber-500", pct: 50 };
+    if (bits < 85) return { label: s.strong, color: "text-emerald-500", bg: "bg-emerald-500", pct: 75 };
+    return { label: s.max, color: "text-emerald-600", bg: "bg-emerald-600", pct: 100 };
   };
 
   const strength = getStrengthLabel(entropy);
@@ -119,7 +264,7 @@ export const PasswordGeneratorTool: React.FC = () => {
                   : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
               }`}
             >
-              Password Casuale (Caratteri)
+              {s.random}
             </button>
             <button
               onClick={() => setMode("passphrase")}
@@ -129,7 +274,7 @@ export const PasswordGeneratorTool: React.FC = () => {
                   : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
               }`}
             >
-              Passphrase (Parole Memorizzabili)
+              {s.pass}
             </button>
           </div>
         </div>
@@ -145,7 +290,7 @@ export const PasswordGeneratorTool: React.FC = () => {
           <div className="flex shrink-0 items-center gap-2">
             <button
               onClick={generatePassword}
-              title="Rigenera"
+              title={s.regen}
               className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 shadow-sm hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
             >
               <RefreshCw className="h-4 w-4" />
@@ -155,7 +300,7 @@ export const PasswordGeneratorTool: React.FC = () => {
               className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-md hover:bg-emerald-700 active:scale-95"
             >
               {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-              <span>{copied ? "Copiata!" : "Copia Password"}</span>
+              <span>{copied ? s.copied : s.copy}</span>
             </button>
           </div>
         </div>
@@ -164,9 +309,9 @@ export const PasswordGeneratorTool: React.FC = () => {
         <div className="mt-4 space-y-1.5">
           <div className="flex justify-between text-xs">
             <span className="text-zinc-500">
-              Forza: <strong className={strength.color}>{strength.label}</strong> ({entropy} bit di entropia)
+              {s.strength} <strong className={strength.color}>{strength.label}</strong> ({entropy} {s.bits})
             </span>
-            <span className="text-zinc-400">Generatore Crittografico Hardware WebCrypto</span>
+            <span className="text-zinc-400">{s.engine}</span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
             <div
@@ -182,7 +327,7 @@ export const PasswordGeneratorTool: React.FC = () => {
             <>
               <div>
                 <div className="flex justify-between text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                  <span>Lunghezza Caratteri:</span>
+                  <span>{s.length}</span>
                   <span className="font-bold text-emerald-600">{length}</span>
                 </div>
                 <input
@@ -203,7 +348,7 @@ export const PasswordGeneratorTool: React.FC = () => {
                     onChange={(e) => setIncludeUpper(e.target.checked)}
                     className="rounded text-emerald-600"
                   />
-                  <span>Lettere Maiuscole (A-Z)</span>
+                  <span>{s.upper}</span>
                 </label>
 
                 <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300">
@@ -213,7 +358,7 @@ export const PasswordGeneratorTool: React.FC = () => {
                     onChange={(e) => setIncludeLower(e.target.checked)}
                     className="rounded text-emerald-600"
                   />
-                  <span>Lettere Minuscole (a-z)</span>
+                  <span>{s.lower}</span>
                 </label>
 
                 <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300">
@@ -223,7 +368,7 @@ export const PasswordGeneratorTool: React.FC = () => {
                     onChange={(e) => setIncludeNumbers(e.target.checked)}
                     className="rounded text-emerald-600"
                   />
-                  <span>Numeri (0-9)</span>
+                  <span>{s.numbers}</span>
                 </label>
 
                 <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300">
@@ -233,7 +378,7 @@ export const PasswordGeneratorTool: React.FC = () => {
                     onChange={(e) => setIncludeSymbols(e.target.checked)}
                     className="rounded text-emerald-600"
                   />
-                  <span>Simboli Speciali (!@#$%...)</span>
+                  <span>{s.symbols}</span>
                 </label>
 
                 <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 sm:col-span-2">
@@ -243,7 +388,7 @@ export const PasswordGeneratorTool: React.FC = () => {
                     onChange={(e) => setExcludeAmbiguous(e.target.checked)}
                     className="rounded text-emerald-600"
                   />
-                  <span>Escludi caratteri ambigui simili (es. 0, O, l, 1, I)</span>
+                  <span>{s.ambig}</span>
                 </label>
               </div>
             </>
@@ -251,7 +396,7 @@ export const PasswordGeneratorTool: React.FC = () => {
             <div className="space-y-4">
               <div>
                 <div className="flex justify-between text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                  <span>Numero di Parole:</span>
+                  <span>{s.wordCount}</span>
                   <span className="font-bold text-emerald-600">{wordCount}</span>
                 </div>
                 <input
@@ -266,7 +411,7 @@ export const PasswordGeneratorTool: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                  Separatore tra parole:
+                  {s.sep}
                 </label>
                 <div className="mt-1.5 flex gap-2">
                   {["-", "_", ".", " "].map((sep) => (
@@ -279,7 +424,7 @@ export const PasswordGeneratorTool: React.FC = () => {
                           : "border border-zinc-200 bg-zinc-50 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
                       }`}
                     >
-                      {sep === " " ? "Spazio" : sep}
+                      {sep === " " ? s.space : sep}
                     </button>
                   ))}
                 </div>

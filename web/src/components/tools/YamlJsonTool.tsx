@@ -2,8 +2,92 @@
 
 import React, { useState } from "react";
 import { ArrowLeftRight, Copy, Check, Download, AlertCircle } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    err: "Errore di conversione YAML / JSON.",
+    y2j: "Converti YAML in JSON",
+    j2y: "Converti JSON in YAML",
+    swap: "Inverti direzione",
+    copied: "Copiato!",
+    copy: "Copia risultato",
+    download: "Scarica",
+    yamlIn: "Sorgente YAML",
+    jsonIn: "Sorgente JSON",
+    jsonOut: "Risultato JSON",
+    yamlOut: "Risultato YAML",
+  },
+  en: {
+    err: "YAML / JSON conversion error.",
+    y2j: "Convert YAML to JSON",
+    j2y: "Convert JSON to YAML",
+    swap: "Swap direction",
+    copied: "Copied!",
+    copy: "Copy result",
+    download: "Download",
+    yamlIn: "YAML source",
+    jsonIn: "JSON source",
+    jsonOut: "JSON result",
+    yamlOut: "YAML result",
+  },
+  es: {
+    err: "Error de conversión YAML / JSON.",
+    y2j: "Convertir YAML a JSON",
+    j2y: "Convertir JSON a YAML",
+    swap: "Invertir dirección",
+    copied: "¡Copiado!",
+    copy: "Copiar resultado",
+    download: "Descargar",
+    yamlIn: "Origen YAML",
+    jsonIn: "Origen JSON",
+    jsonOut: "Resultado JSON",
+    yamlOut: "Resultado YAML",
+  },
+  fr: {
+    err: "Erreur de conversion YAML / JSON.",
+    y2j: "Convertir YAML en JSON",
+    j2y: "Convertir JSON en YAML",
+    swap: "Inverser le sens",
+    copied: "Copié !",
+    copy: "Copier le résultat",
+    download: "Télécharger",
+    yamlIn: "Source YAML",
+    jsonIn: "Source JSON",
+    jsonOut: "Résultat JSON",
+    yamlOut: "Résultat YAML",
+  },
+  de: {
+    err: "Fehler bei der YAML-/JSON-Konvertierung.",
+    y2j: "YAML in JSON umwandeln",
+    j2y: "JSON in YAML umwandeln",
+    swap: "Richtung umkehren",
+    copied: "Kopiert!",
+    copy: "Ergebnis kopieren",
+    download: "Herunterladen",
+    yamlIn: "YAML-Quelle",
+    jsonIn: "JSON-Quelle",
+    jsonOut: "JSON-Ergebnis",
+    yamlOut: "YAML-Ergebnis",
+  },
+  pt: {
+    err: "Erro de conversão YAML / JSON.",
+    y2j: "Converter YAML em JSON",
+    j2y: "Converter JSON em YAML",
+    swap: "Inverter direção",
+    copied: "Copiado!",
+    copy: "Copiar resultado",
+    download: "Baixar",
+    yamlIn: "Origem YAML",
+    jsonIn: "Origem JSON",
+    jsonOut: "Resultado JSON",
+    yamlOut: "Resultado YAML",
+  },
+};
 
 export const YamlJsonTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [direction, setDirection] = useState<"yaml-to-json" | "json-to-yaml">("yaml-to-json");
   const [input, setInput] = useState<string>(
     "version: '3.8'\nservices:\n  web:\n    image: nginx:latest\n    ports:\n      - '80:80'\n      - '443:443'\n    environment:\n      NODE_ENV: production\n      DEBUG: false"
@@ -129,7 +213,7 @@ export const YamlJsonTool: React.FC = () => {
         setOutput(yamlStr);
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Errore di conversione YAML / JSON.");
+      setError(err instanceof Error ? err.message : s.err);
     }
   };
 
@@ -172,14 +256,14 @@ export const YamlJsonTool: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-100 pb-4 dark:border-zinc-800">
           <div className="flex items-center gap-3">
             <h3 className="font-semibold text-zinc-900 dark:text-white">
-              {direction === "yaml-to-json" ? "Converti YAML in JSON" : "Converti JSON in YAML"}
+              {direction === "yaml-to-json" ? s.y2j : s.j2y}
             </h3>
             <button
               onClick={handleSwitchDirection}
               className="flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
             >
               <ArrowLeftRight className="h-3 w-3" />
-              <span>Inverti Direzione</span>
+              <span>{s.swap}</span>
             </button>
           </div>
 
@@ -189,7 +273,7 @@ export const YamlJsonTool: React.FC = () => {
               className="flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copied ? "Copiato!" : "Copia Risultato"}</span>
+              <span>{copied ? s.copied : s.copy}</span>
             </button>
 
             <button
@@ -197,7 +281,7 @@ export const YamlJsonTool: React.FC = () => {
               className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500"
             >
               <Download className="h-3.5 w-3.5" />
-              <span>Scarica</span>
+              <span>{s.download}</span>
             </button>
           </div>
         </div>
@@ -212,7 +296,7 @@ export const YamlJsonTool: React.FC = () => {
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div>
             <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              {direction === "yaml-to-json" ? "Sorgente YAML" : "Sorgente JSON"}
+              {direction === "yaml-to-json" ? s.yamlIn : s.jsonIn}
             </label>
             <textarea
               rows={16}
@@ -224,7 +308,7 @@ export const YamlJsonTool: React.FC = () => {
 
           <div>
             <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              {direction === "yaml-to-json" ? "Risultato JSON" : "Risultato YAML"}
+              {direction === "yaml-to-json" ? s.jsonOut : s.yamlOut}
             </label>
             <textarea
               readOnly

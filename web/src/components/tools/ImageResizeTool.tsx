@@ -5,8 +5,140 @@ import { Dropzone } from "./Dropzone";
 import { formatBytes, sanitizeFileName } from "@/lib/security-guard";
 import { AdBanner } from "../ads/AdBanner";
 import { Scaling, Download, RefreshCw, Lock, Unlock, CheckCircle2, Loader2 } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    noCanvas: "Contesto Canvas non disponibile",
+    genErr: "Errore durante la generazione dell'immagine",
+    err: "Si è verificato un errore durante il ridimensionamento.",
+    drop: "Trascina la foto da ridimensionare in pixel o percentuale (PNG, JPG, WebP)",
+    original: "Originale",
+    choose: "Scegli un'altra foto",
+    width: "Larghezza (pixel):",
+    height: "Altezza (pixel):",
+    lock: "Mantieni proporzioni (aspect ratio)",
+    preset: "Preset:",
+    output: "Formato immagine di output:",
+    jpg: "JPG (standard)",
+    png: "PNG (trasparenza)",
+    webp: "WebP (ottimizzato)",
+    resize: "Ridimensiona immagine",
+    done: "Immagine ridimensionata con successo!",
+    newDims: "Nuove dimensioni",
+    weight: "Peso stimato",
+    download: "Scarica nuova immagine",
+  },
+  en: {
+    noCanvas: "Canvas context not available",
+    genErr: "Error while generating the image",
+    err: "An error occurred while resizing.",
+    drop: "Drop the photo to resize by pixels or percentage (PNG, JPG, WebP)",
+    original: "Original",
+    choose: "Choose another photo",
+    width: "Width (pixels):",
+    height: "Height (pixels):",
+    lock: "Keep proportions (aspect ratio)",
+    preset: "Presets:",
+    output: "Output image format:",
+    jpg: "JPG (standard)",
+    png: "PNG (transparency)",
+    webp: "WebP (optimized)",
+    resize: "Resize image",
+    done: "Image resized successfully!",
+    newDims: "New dimensions",
+    weight: "Estimated size",
+    download: "Download new image",
+  },
+  es: {
+    noCanvas: "Contexto Canvas no disponible",
+    genErr: "Error al generar la imagen",
+    err: "Se produjo un error al redimensionar.",
+    drop: "Arrastra la foto que quieres redimensionar en píxeles o porcentaje (PNG, JPG, WebP)",
+    original: "Original",
+    choose: "Elegir otra foto",
+    width: "Ancho (píxeles):",
+    height: "Alto (píxeles):",
+    lock: "Mantener proporciones (relación de aspecto)",
+    preset: "Ajustes:",
+    output: "Formato de imagen de salida:",
+    jpg: "JPG (estándar)",
+    png: "PNG (transparencia)",
+    webp: "WebP (optimizado)",
+    resize: "Redimensionar imagen",
+    done: "¡Imagen redimensionada con éxito!",
+    newDims: "Nuevas dimensiones",
+    weight: "Peso estimado",
+    download: "Descargar nueva imagen",
+  },
+  fr: {
+    noCanvas: "Contexte Canvas indisponible",
+    genErr: "Erreur lors de la génération de l'image",
+    err: "Une erreur s'est produite lors du redimensionnement.",
+    drop: "Déposez la photo à redimensionner en pixels ou en pourcentage (PNG, JPG, WebP)",
+    original: "Original",
+    choose: "Choisir une autre photo",
+    width: "Largeur (pixels) :",
+    height: "Hauteur (pixels) :",
+    lock: "Conserver les proportions (format)",
+    preset: "Préréglages :",
+    output: "Format de l'image de sortie :",
+    jpg: "JPG (standard)",
+    png: "PNG (transparence)",
+    webp: "WebP (optimisé)",
+    resize: "Redimensionner l'image",
+    done: "Image redimensionnée avec succès !",
+    newDims: "Nouvelles dimensions",
+    weight: "Poids estimé",
+    download: "Télécharger la nouvelle image",
+  },
+  de: {
+    noCanvas: "Canvas-Kontext nicht verfügbar",
+    genErr: "Fehler beim Erzeugen des Bildes",
+    err: "Beim Skalieren ist ein Fehler aufgetreten.",
+    drop: "Foto zum Skalieren in Pixel oder Prozent hierher ziehen (PNG, JPG, WebP)",
+    original: "Original",
+    choose: "Anderes Foto wählen",
+    width: "Breite (Pixel):",
+    height: "Höhe (Pixel):",
+    lock: "Seitenverhältnis beibehalten",
+    preset: "Voreinstellungen:",
+    output: "Ausgabeformat des Bildes:",
+    jpg: "JPG (Standard)",
+    png: "PNG (Transparenz)",
+    webp: "WebP (optimiert)",
+    resize: "Bild skalieren",
+    done: "Bild erfolgreich skaliert!",
+    newDims: "Neue Abmessungen",
+    weight: "Geschätzte Größe",
+    download: "Neues Bild herunterladen",
+  },
+  pt: {
+    noCanvas: "Contexto Canvas indisponível",
+    genErr: "Erro ao gerar a imagem",
+    err: "Ocorreu um erro ao redimensionar.",
+    drop: "Arraste a foto que deseja redimensionar em pixels ou porcentagem (PNG, JPG, WebP)",
+    original: "Original",
+    choose: "Escolher outra foto",
+    width: "Largura (pixels):",
+    height: "Altura (pixels):",
+    lock: "Manter proporções (aspect ratio)",
+    preset: "Predefinições:",
+    output: "Formato da imagem de saída:",
+    jpg: "JPG (padrão)",
+    png: "PNG (transparência)",
+    webp: "WebP (otimizado)",
+    resize: "Redimensionar imagem",
+    done: "Imagem redimensionada com sucesso!",
+    newDims: "Novas dimensões",
+    weight: "Tamanho estimado",
+    download: "Baixar nova imagem",
+  },
+};
 
 export const ImageResizeTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [file, setFile] = useState<File | null>(null);
   const [originalWidth, setOriginalWidth] = useState<number>(0);
   const [originalHeight, setOriginalHeight] = useState<number>(0);
@@ -74,7 +206,7 @@ export const ImageResizeTool: React.FC = () => {
       canvas.width = targetWidth;
       canvas.height = targetHeight;
       const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("Contesto Canvas non disponibile");
+      if (!ctx) throw new Error(s.noCanvas);
 
       // Disegna l'immagine scalata con interpolazione ad alta qualità
       ctx.imageSmoothingEnabled = true;
@@ -83,7 +215,7 @@ export const ImageResizeTool: React.FC = () => {
 
       const blob = await new Promise<Blob>((resolve, reject) => {
         canvas.toBlob(
-          (b) => (b ? resolve(b) : reject(new Error("Errore durante la generazione dell'immagine"))),
+          (b) => (b ? resolve(b) : reject(new Error(s.genErr))),
           format,
           0.92
         );
@@ -93,7 +225,7 @@ export const ImageResizeTool: React.FC = () => {
       setResizedBlob(blob);
       setDownloadUrl(url);
     } catch {
-      setError("Si è verificato un errore durante il ridimensionamento.");
+      setError(s.err);
     } finally {
       setProcessing(false);
     }
@@ -117,7 +249,7 @@ export const ImageResizeTool: React.FC = () => {
           multiple={false}
           maxSizeMB={50}
           onFilesSelected={handleFilesSelected}
-          helperText="Trascina la foto da ridimensionare in pixel o percentuale (PNG, JPG, WebP)"
+          helperText={s.drop}
         />
       ) : (
         <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -131,13 +263,13 @@ export const ImageResizeTool: React.FC = () => {
                   {sanitizeFileName(file.name)}
                 </h4>
                 <p className="text-xs text-zinc-500">
-                  Originale: {originalWidth} &times; {originalHeight} px • {formatBytes(file.size)}
+                  {s.original}: {originalWidth} &times; {originalHeight} px • {formatBytes(file.size)}
                 </p>
               </div>
             </div>
 
             <button onClick={resetAll} className="text-xs text-red-600 hover:underline">
-              Scegli un&apos;altra foto
+              {s.choose}
             </button>
           </div>
 
@@ -146,7 +278,7 @@ export const ImageResizeTool: React.FC = () => {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                  Larghezza (Pixel):
+                  {s.width}
                 </label>
                 <input
                   type="number"
@@ -160,7 +292,7 @@ export const ImageResizeTool: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                  Altezza (Pixel):
+                  {s.height}
                 </label>
                 <input
                   type="number"
@@ -184,12 +316,12 @@ export const ImageResizeTool: React.FC = () => {
                 }`}
               >
                 {lockAspect ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
-                <span>Mantieni Proporzioni (Aspect Ratio)</span>
+                <span>{s.lock}</span>
               </button>
 
               {/* Presets */}
               <div className="flex items-center gap-1.5 text-xs">
-                <span className="text-zinc-500">Preset:</span>
+                <span className="text-zinc-500">{s.preset}</span>
                 {[25, 50, 75, 200].map((p) => (
                   <button
                     key={p}
@@ -205,13 +337,13 @@ export const ImageResizeTool: React.FC = () => {
             {/* Output Format */}
             <div className="pt-2">
               <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                Formato Immagine di Output:
+                {s.output}
               </label>
               <div className="mt-1.5 flex gap-2">
                 {[
-                  { id: "image/jpeg", label: "JPG (Standard)" },
-                  { id: "image/png", label: "PNG (Trasparenza)" },
-                  { id: "image/webp", label: "WebP (Ottimizzato)" }
+                  { id: "image/jpeg", label: s.jpg },
+                  { id: "image/png", label: s.png },
+                  { id: "image/webp", label: s.webp }
                 ].map((fmt) => (
                   <button
                     key={fmt.id}
@@ -236,7 +368,7 @@ export const ImageResizeTool: React.FC = () => {
                 className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 py-3 text-xs font-bold text-white shadow-md hover:bg-teal-700 active:scale-95 disabled:opacity-50"
               >
                 {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Scaling className="h-4 w-4" />}
-                <span>Ridimensiona Immagine ({targetWidth} &times; {targetHeight} px)</span>
+                <span>{s.resize} ({targetWidth} &times; {targetHeight} px)</span>
               </button>
             </div>
           </div>
@@ -246,10 +378,10 @@ export const ImageResizeTool: React.FC = () => {
             <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 text-center dark:border-emerald-900/60 dark:bg-emerald-950/20">
               <div className="flex items-center justify-center gap-2 text-emerald-700 dark:text-emerald-300">
                 <CheckCircle2 className="h-5 w-5" />
-                <span className="text-xs font-bold">Immagine Ridimensionata con Successo!</span>
+                <span className="text-xs font-bold">{s.done}</span>
               </div>
               <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-                Nuove dimensioni: {targetWidth} &times; {targetHeight} px • Peso stimato: {formatBytes(resizedBlob.size)}
+                {s.newDims}: {targetWidth} &times; {targetHeight} px • {s.weight}: {formatBytes(resizedBlob.size)}
               </p>
 
               <div className="mt-4 flex justify-center gap-3">
@@ -259,7 +391,7 @@ export const ImageResizeTool: React.FC = () => {
                   className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-6 py-2.5 text-xs font-bold text-white shadow-md hover:bg-emerald-700 active:scale-95"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  <span>Scarica Nuova Immagine</span>
+                  <span>{s.download}</span>
                 </a>
               </div>
             </div>

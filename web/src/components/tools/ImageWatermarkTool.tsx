@@ -5,8 +5,122 @@ import { Dropzone } from "./Dropzone";
 import { formatBytes, sanitizeFileName } from "@/lib/security-guard";
 import { AdBanner } from "../ads/AdBanner";
 import { Stamp, Download, CheckCircle2, RefreshCw } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    drop: "Trascina la foto da proteggere con un watermark o una filigrana personalizzata",
+    applied: "Filigrana applicata in memoria",
+    choose: "Scegli un'altra foto",
+    text: "Testo della filigrana:",
+    placeholder: "Es. © 2026 MyBrand, RISERVATO...",
+    font: "Dimensione font:",
+    opacity: "Opacità:",
+    color: "Colore del testo:",
+    position: "Posizionamento:",
+    center: "Centro",
+    br: "In basso a destra",
+    tl: "In alto a sinistra",
+    tiled: "Motivo ripetuto (tutta l'immagine)",
+    angle: "Angolo di rotazione:",
+    preview: "Anteprima live con watermark:",
+    download: "Scarica foto con filigrana",
+  },
+  en: {
+    drop: "Drop the photo to protect with a custom watermark",
+    applied: "Watermark applied in memory",
+    choose: "Choose another photo",
+    text: "Watermark text:",
+    placeholder: "E.g. © 2026 MyBrand, CONFIDENTIAL...",
+    font: "Font size:",
+    opacity: "Opacity:",
+    color: "Text color:",
+    position: "Position:",
+    center: "Center",
+    br: "Bottom right",
+    tl: "Top left",
+    tiled: "Repeating pattern (whole image)",
+    angle: "Rotation angle:",
+    preview: "Live preview with watermark:",
+    download: "Download watermarked photo",
+  },
+  es: {
+    drop: "Arrastra la foto que quieres proteger con una marca de agua personalizada",
+    applied: "Marca de agua aplicada en memoria",
+    choose: "Elegir otra foto",
+    text: "Texto de la marca de agua:",
+    placeholder: "Ej. © 2026 MiMarca, CONFIDENCIAL...",
+    font: "Tamaño de fuente:",
+    opacity: "Opacidad:",
+    color: "Color del texto:",
+    position: "Posición:",
+    center: "Centro",
+    br: "Abajo a la derecha",
+    tl: "Arriba a la izquierda",
+    tiled: "Patrón repetido (toda la imagen)",
+    angle: "Ángulo de rotación:",
+    preview: "Vista previa en vivo con marca de agua:",
+    download: "Descargar foto con marca de agua",
+  },
+  fr: {
+    drop: "Déposez la photo à protéger avec un filigrane personnalisé",
+    applied: "Filigrane appliqué en mémoire",
+    choose: "Choisir une autre photo",
+    text: "Texte du filigrane :",
+    placeholder: "Ex. © 2026 MaMarque, CONFIDENTIEL...",
+    font: "Taille de police :",
+    opacity: "Opacité :",
+    color: "Couleur du texte :",
+    position: "Position :",
+    center: "Centre",
+    br: "En bas à droite",
+    tl: "En haut à gauche",
+    tiled: "Motif répété (toute l'image)",
+    angle: "Angle de rotation :",
+    preview: "Aperçu en direct avec filigrane :",
+    download: "Télécharger la photo avec filigrane",
+  },
+  de: {
+    drop: "Foto hierher ziehen, das mit einem eigenen Wasserzeichen geschützt werden soll",
+    applied: "Wasserzeichen im Speicher angewendet",
+    choose: "Anderes Foto wählen",
+    text: "Wasserzeichen-Text:",
+    placeholder: "z. B. © 2026 MeineMarke, VERTRAULICH...",
+    font: "Schriftgröße:",
+    opacity: "Deckkraft:",
+    color: "Textfarbe:",
+    position: "Position:",
+    center: "Mitte",
+    br: "Unten rechts",
+    tl: "Oben links",
+    tiled: "Wiederholtes Muster (ganzes Bild)",
+    angle: "Drehwinkel:",
+    preview: "Live-Vorschau mit Wasserzeichen:",
+    download: "Foto mit Wasserzeichen herunterladen",
+  },
+  pt: {
+    drop: "Arraste a foto que deseja proteger com uma marca d'água personalizada",
+    applied: "Marca d'água aplicada na memória",
+    choose: "Escolher outra foto",
+    text: "Texto da marca d'água:",
+    placeholder: "Ex. © 2026 MinhaMarca, CONFIDENCIAL...",
+    font: "Tamanho da fonte:",
+    opacity: "Opacidade:",
+    color: "Cor do texto:",
+    position: "Posição:",
+    center: "Centro",
+    br: "Inferior direito",
+    tl: "Superior esquerdo",
+    tiled: "Padrão repetido (imagem inteira)",
+    angle: "Ângulo de rotação:",
+    preview: "Prévia ao vivo com marca d'água:",
+    download: "Baixar foto com marca d'água",
+  },
+};
 
 export const ImageWatermarkTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [file, setFile] = useState<File | null>(null);
   const [watermarkText, setWatermarkText] = useState("© FILEOMNITOOL");
   const [fontSize, setFontSize] = useState(48);
@@ -126,7 +240,7 @@ export const ImageWatermarkTool: React.FC = () => {
           multiple={false}
           maxSizeMB={50}
           onFilesSelected={handleFilesSelected}
-          helperText="Trascina la foto da proteggere con watermark o filigrana personalizzata"
+          helperText={s.drop}
         />
       ) : (
         <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -140,13 +254,13 @@ export const ImageWatermarkTool: React.FC = () => {
                   {sanitizeFileName(file.name)}
                 </h4>
                 <p className="text-xs text-zinc-500">
-                  {formatBytes(file.size)} • Filigrana Applicata in Memoria
+                  {formatBytes(file.size)} • {s.applied}
                 </p>
               </div>
             </div>
 
             <button onClick={resetAll} className="text-xs text-red-600 hover:underline">
-              Scegli un&apos;altra foto
+              {s.choose}
             </button>
           </div>
 
@@ -154,20 +268,20 @@ export const ImageWatermarkTool: React.FC = () => {
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
               <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                Testo Filigrana:
+                {s.text}
               </label>
               <input
                 type="text"
                 value={watermarkText}
                 onChange={(e) => setWatermarkText(e.target.value)}
-                placeholder="Es. © 2026 MyBrand, RISERVATO..."
+                placeholder={s.placeholder}
                 className="mt-1 w-full rounded-xl border border-zinc-300 bg-zinc-50 p-2 text-xs font-semibold text-zinc-900 focus:border-amber-500 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
               />
             </div>
 
             <div>
               <div className="flex justify-between text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                <span>Dimensione Font:</span>
+                <span>{s.font}</span>
                 <span>{fontSize} px</span>
               </div>
               <input
@@ -182,7 +296,7 @@ export const ImageWatermarkTool: React.FC = () => {
 
             <div>
               <div className="flex justify-between text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                <span>Opacità:</span>
+                <span>{s.opacity}</span>
                 <span>{opacity}%</span>
               </div>
               <input
@@ -197,7 +311,7 @@ export const ImageWatermarkTool: React.FC = () => {
 
             <div>
               <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                Colore Testo:
+                {s.color}
               </label>
               <div className="mt-1 flex items-center gap-2">
                 <input
@@ -212,23 +326,23 @@ export const ImageWatermarkTool: React.FC = () => {
 
             <div>
               <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                Posizionamento:
+                {s.position}
               </label>
               <select
                 value={position}
                 onChange={(e) => setPosition(e.target.value as typeof position)}
                 className="mt-1 w-full rounded-xl border border-zinc-300 bg-zinc-50 p-2 text-xs font-semibold text-zinc-900 focus:border-amber-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
               >
-                <option value="center">Centro</option>
-                <option value="bottom-right">In basso a destra</option>
-                <option value="top-left">In alto a sinistra</option>
-                <option value="tiled">Pattern Ripetuto (Tutto il foglio)</option>
+                <option value="center">{s.center}</option>
+                <option value="bottom-right">{s.br}</option>
+                <option value="top-left">{s.tl}</option>
+                <option value="tiled">{s.tiled}</option>
               </select>
             </div>
 
             <div>
               <div className="flex justify-between text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                <span>Angolo Rotazione:</span>
+                <span>{s.angle}</span>
                 <span>{angle}°</span>
               </div>
               <input
@@ -245,7 +359,7 @@ export const ImageWatermarkTool: React.FC = () => {
           {/* Canvas Live Preview */}
           <div className="mt-6">
             <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-              Anteprima Live con Watermark:
+              {s.preview}
             </label>
             <div className="mt-2 max-h-80 overflow-auto rounded-xl border border-zinc-200 bg-zinc-100 p-2 text-center dark:border-zinc-800 dark:bg-zinc-950">
               <canvas ref={canvasRef} className="mx-auto max-h-72 w-auto rounded-lg shadow-sm" />
@@ -261,7 +375,7 @@ export const ImageWatermarkTool: React.FC = () => {
                 className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-6 py-2.5 text-xs font-bold text-white shadow-md hover:bg-amber-700 active:scale-95"
               >
                 <Download className="h-4 w-4" />
-                <span>Scarica Foto con Filigrana</span>
+                <span>{s.download}</span>
               </a>
             </div>
           )}

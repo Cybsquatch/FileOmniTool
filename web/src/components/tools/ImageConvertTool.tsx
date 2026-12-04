@@ -6,8 +6,104 @@ import { convertImageFormat } from "@/lib/client-engines/image-engine";
 import { formatBytes, sanitizeFileName } from "@/lib/security-guard";
 import { AdBanner } from "../ads/AdBanner";
 import { RefreshCw, Download, CheckCircle2, Loader2, Image as ImageIcon } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    err: "Errore durante la conversione dell'immagine.",
+    drop: "Trascina un'immagine (PNG, JPG, WebP, BMP, GIF)",
+    change: "Cambia file",
+    target: "Formato di destinazione:",
+    quality: "Qualità",
+    optimized: "Ottimizzato",
+    converting: "Conversione in corso...",
+    convertTo: "Converti in",
+    done: "Immagine convertita con successo!",
+    newSize: "Nuova dimensione",
+    format: "Formato",
+    download: "Scarica immagine",
+    another: "Converti un'altra",
+  },
+  en: {
+    err: "Error while converting the image.",
+    drop: "Drop an image (PNG, JPG, WebP, BMP, GIF)",
+    change: "Change file",
+    target: "Target format:",
+    quality: "Quality",
+    optimized: "Optimized",
+    converting: "Converting...",
+    convertTo: "Convert to",
+    done: "Image converted successfully!",
+    newSize: "New size",
+    format: "Format",
+    download: "Download image",
+    another: "Convert another",
+  },
+  es: {
+    err: "Error al convertir la imagen.",
+    drop: "Arrastra una imagen (PNG, JPG, WebP, BMP, GIF)",
+    change: "Cambiar archivo",
+    target: "Formato de destino:",
+    quality: "Calidad",
+    optimized: "Optimizado",
+    converting: "Convirtiendo...",
+    convertTo: "Convertir a",
+    done: "¡Imagen convertida con éxito!",
+    newSize: "Nuevo tamaño",
+    format: "Formato",
+    download: "Descargar imagen",
+    another: "Convertir otra",
+  },
+  fr: {
+    err: "Erreur lors de la conversion de l'image.",
+    drop: "Déposez une image (PNG, JPG, WebP, BMP, GIF)",
+    change: "Changer de fichier",
+    target: "Format de destination :",
+    quality: "Qualité",
+    optimized: "Optimisé",
+    converting: "Conversion en cours...",
+    convertTo: "Convertir en",
+    done: "Image convertie avec succès !",
+    newSize: "Nouvelle taille",
+    format: "Format",
+    download: "Télécharger l'image",
+    another: "Convertir une autre",
+  },
+  de: {
+    err: "Fehler beim Konvertieren des Bildes.",
+    drop: "Bild hierher ziehen (PNG, JPG, WebP, BMP, GIF)",
+    change: "Datei ändern",
+    target: "Zielformat:",
+    quality: "Qualität",
+    optimized: "Optimiert",
+    converting: "Wird konvertiert...",
+    convertTo: "Konvertieren in",
+    done: "Bild erfolgreich konvertiert!",
+    newSize: "Neue Größe",
+    format: "Format",
+    download: "Bild herunterladen",
+    another: "Weiteres konvertieren",
+  },
+  pt: {
+    err: "Erro ao converter a imagem.",
+    drop: "Arraste uma imagem (PNG, JPG, WebP, BMP, GIF)",
+    change: "Trocar arquivo",
+    target: "Formato de destino:",
+    quality: "Qualidade",
+    optimized: "Otimizado",
+    converting: "Convertendo...",
+    convertTo: "Converter para",
+    done: "Imagem convertida com sucesso!",
+    newSize: "Novo tamanho",
+    format: "Formato",
+    download: "Baixar imagem",
+    another: "Converter outra",
+  },
+};
 
 export const ImageConvertTool: React.FC<{ defaultFormat?: "image/webp" | "image/png" | "image/jpeg" }> = ({ defaultFormat = "image/webp" }) => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [file, setFile] = useState<File | null>(null);
   const [targetFormat, setTargetFormat] = useState<"image/webp" | "image/png" | "image/jpeg">(defaultFormat);
   const [quality, setQuality] = useState<number>(0.9);
@@ -37,7 +133,7 @@ export const ImageConvertTool: React.FC<{ defaultFormat?: "image/webp" | "image/
       setDownloadUrl(url);
       setResultSize(blob.size);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Errore durante la conversione dell'immagine.";
+      const msg = err instanceof Error ? err.message : s.err;
       setError(msg);
     } finally {
       setProcessing(false);
@@ -70,7 +166,7 @@ export const ImageConvertTool: React.FC<{ defaultFormat?: "image/webp" | "image/
               multiple={false}
               maxSizeMB={50}
               onFilesSelected={handleFilesSelected}
-              helperText="Trascina un'immagine (PNG, JPG, WebP, BMP, GIF)"
+              helperText={s.drop}
             />
           ) : (
             <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -87,14 +183,14 @@ export const ImageConvertTool: React.FC<{ defaultFormat?: "image/webp" | "image/
                   </div>
                 </div>
                 <button onClick={resetAll} className="text-xs text-red-600 hover:underline">
-                  Cambia file
+                  {s.change}
                 </button>
               </div>
 
               <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <div>
                   <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                    Formato di Destinazione:
+                    {s.target}
                   </label>
                   <div className="mt-2 grid grid-cols-3 gap-2">
                     {(["image/webp", "image/png", "image/jpeg"] as const).map((fmt) => (
@@ -118,9 +214,9 @@ export const ImageConvertTool: React.FC<{ defaultFormat?: "image/webp" | "image/
 
                 <div>
                   <div className="flex justify-between text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                    <span>Qualità: {Math.round(quality * 100)}%</span>
+                    <span>{s.quality}: {Math.round(quality * 100)}%</span>
                     <span className="text-[11px] text-zinc-400">
-                      {targetFormat === "image/png" ? "Lossless" : "Ottimizzato"}
+                      {targetFormat === "image/png" ? "Lossless" : s.optimized}
                     </span>
                   </div>
                   <input
@@ -151,12 +247,12 @@ export const ImageConvertTool: React.FC<{ defaultFormat?: "image/webp" | "image/
                   {processing ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Conversione in Canvas...</span>
+                      <span>{s.converting}</span>
                     </>
                   ) : (
                     <>
                       <RefreshCw className="h-4 w-4" />
-                      <span>Converti in {getTargetExt().toUpperCase()}</span>
+                      <span>{s.convertTo} {getTargetExt().toUpperCase()}</span>
                     </>
                   )}
                 </button>
@@ -171,10 +267,10 @@ export const ImageConvertTool: React.FC<{ defaultFormat?: "image/webp" | "image/
           </div>
 
           <h3 className="mt-4 text-lg font-bold text-zinc-900 dark:text-white">
-            Immagine Convertita con Successo!
+            {s.done}
           </h3>
           <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-            Nuova dimensione: {resultSize ? formatBytes(resultSize) : ""} • Formato: {getTargetExt().toUpperCase()}
+            {s.newSize}: {resultSize ? formatBytes(resultSize) : ""} • {s.format}: {getTargetExt().toUpperCase()}
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -184,14 +280,14 @@ export const ImageConvertTool: React.FC<{ defaultFormat?: "image/webp" | "image/
               className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-7 py-3 text-sm font-bold text-white shadow-lg shadow-teal-600/30 transition hover:bg-teal-700 active:scale-95"
             >
               <Download className="h-4 w-4" />
-              <span>Scarica Immagine {getTargetExt().toUpperCase()}</span>
+              <span>{s.download} {getTargetExt().toUpperCase()}</span>
             </a>
             <button
               onClick={resetAll}
               className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-4 py-3 text-xs font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Converti un&apos;altra</span>
+              <span>{s.another}</span>
             </button>
           </div>
 

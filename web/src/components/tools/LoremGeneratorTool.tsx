@@ -3,6 +3,94 @@
 import React, { useState } from "react";
 import { AdBanner } from "../ads/AdBanner";
 import { AlignLeft, Copy, Check, RefreshCw } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    words: "parole",
+    chars: "caratteri",
+    regen: "Rigenera",
+    copied: "Copiato!",
+    copy: "Copia testo",
+    qty: "Quantità:",
+    paragraphs: "Paragrafi",
+    sentences: "Frasi",
+    wordsT: "Parole",
+    start: "Inizia con \"Lorem ipsum...\"",
+    ptag: "Includi tag <p>",
+    update: "Aggiorna",
+  },
+  en: {
+    words: "words",
+    chars: "characters",
+    regen: "Regenerate",
+    copied: "Copied!",
+    copy: "Copy text",
+    qty: "Amount:",
+    paragraphs: "Paragraphs",
+    sentences: "Sentences",
+    wordsT: "Words",
+    start: "Start with \"Lorem ipsum...\"",
+    ptag: "Include <p> tags",
+    update: "Update",
+  },
+  es: {
+    words: "palabras",
+    chars: "caracteres",
+    regen: "Regenerar",
+    copied: "¡Copiado!",
+    copy: "Copiar texto",
+    qty: "Cantidad:",
+    paragraphs: "Párrafos",
+    sentences: "Frases",
+    wordsT: "Palabras",
+    start: "Empezar con \"Lorem ipsum...\"",
+    ptag: "Incluir etiquetas <p>",
+    update: "Actualizar",
+  },
+  fr: {
+    words: "mots",
+    chars: "caractères",
+    regen: "Régénérer",
+    copied: "Copié !",
+    copy: "Copier le texte",
+    qty: "Quantité :",
+    paragraphs: "Paragraphes",
+    sentences: "Phrases",
+    wordsT: "Mots",
+    start: "Commencer par « Lorem ipsum... »",
+    ptag: "Inclure les balises <p>",
+    update: "Mettre à jour",
+  },
+  de: {
+    words: "Wörter",
+    chars: "Zeichen",
+    regen: "Neu generieren",
+    copied: "Kopiert!",
+    copy: "Text kopieren",
+    qty: "Menge:",
+    paragraphs: "Absätze",
+    sentences: "Sätze",
+    wordsT: "Wörter",
+    start: "Mit „Lorem ipsum...“ beginnen",
+    ptag: "<p>-Tags einfügen",
+    update: "Aktualisieren",
+  },
+  pt: {
+    words: "palavras",
+    chars: "caracteres",
+    regen: "Gerar novamente",
+    copied: "Copiado!",
+    copy: "Copiar texto",
+    qty: "Quantidade:",
+    paragraphs: "Parágrafos",
+    sentences: "Frases",
+    wordsT: "Palavras",
+    start: "Começar com \"Lorem ipsum...\"",
+    ptag: "Incluir tags <p>",
+    update: "Atualizar",
+  },
+};
 
 const LOREM_WORDS = [
   "lorem", "ipsum", "dolor", "sit", "amet", "consectetur", "adipiscing", "elit",
@@ -16,6 +104,8 @@ const LOREM_WORDS = [
 ];
 
 export const LoremGeneratorTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [count, setCount] = useState(3);
   const [type, setType] = useState<"paragraphs" | "sentences" | "words">("paragraphs");
   const [startWithLorem, setStartWithLorem] = useState(true);
@@ -110,7 +200,7 @@ export const LoremGeneratorTool: React.FC = () => {
               <AlignLeft className="h-4 w-4" />
             </span>
             <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-              {wordsCount} parole • {charsCount} caratteri
+              {wordsCount} {s.words} • {charsCount} {s.chars}
             </span>
           </div>
 
@@ -120,14 +210,14 @@ export const LoremGeneratorTool: React.FC = () => {
               className="flex items-center gap-1 rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               <RefreshCw className="h-3.5 w-3.5 text-zinc-400" />
-              <span>Rigenera</span>
+              <span>{s.regen}</span>
             </button>
             <button
               onClick={copyText}
               className="flex items-center gap-1 rounded-xl bg-teal-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-teal-700 active:scale-95"
             >
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copied ? "Copiato!" : "Copia Testo"}</span>
+              <span>{copied ? s.copied : s.copy}</span>
             </button>
           </div>
         </div>
@@ -135,7 +225,7 @@ export const LoremGeneratorTool: React.FC = () => {
         {/* Options Bar */}
         <div className="mt-4 flex flex-wrap items-center gap-4 rounded-xl bg-zinc-50 p-3 text-xs dark:bg-zinc-800/60">
           <div className="flex items-center gap-2">
-            <label className="font-semibold text-zinc-700 dark:text-zinc-300">Quantità:</label>
+            <label className="font-semibold text-zinc-700 dark:text-zinc-300">{s.qty}</label>
             <input
               type="number"
               min={1}
@@ -157,7 +247,7 @@ export const LoremGeneratorTool: React.FC = () => {
                     : "bg-white text-zinc-600 hover:bg-zinc-100 dark:bg-zinc-900 dark:text-zinc-300"
                 }`}
               >
-                {t === "paragraphs" ? "Paragrafi" : t === "sentences" ? "Frasi" : "Parole"}
+                {t === "paragraphs" ? s.paragraphs : t === "sentences" ? s.sentences : s.wordsT}
               </button>
             ))}
           </div>
@@ -169,7 +259,7 @@ export const LoremGeneratorTool: React.FC = () => {
               onChange={(e) => setStartWithLorem(e.target.checked)}
               className="rounded text-teal-600"
             />
-            <span>Inizia con &quot;Lorem ipsum...&quot;</span>
+            <span>{s.start}</span>
           </label>
 
           {type === "paragraphs" && (
@@ -180,7 +270,7 @@ export const LoremGeneratorTool: React.FC = () => {
                 onChange={(e) => setHtmlTags(e.target.checked)}
                 className="rounded text-teal-600"
               />
-              <span>Includi tag &lt;p&gt;</span>
+              <span>{s.ptag}</span>
             </label>
           )}
 
@@ -188,7 +278,7 @@ export const LoremGeneratorTool: React.FC = () => {
             onClick={handleRegenerate}
             className="ml-auto rounded-lg bg-zinc-200 px-3 py-1 font-semibold text-zinc-700 hover:bg-zinc-300 dark:bg-zinc-700 dark:text-zinc-200"
           >
-            Aggiorna
+            {s.update}
           </button>
         </div>
 

@@ -5,8 +5,104 @@ import { Dropzone } from "./Dropzone";
 import { decodeAudioFile, encodeAudioToWav, encodeAudioToMp3 } from "@/lib/client-engines/audio-engine";
 import { formatBytes, sanitizeFileName } from "@/lib/security-guard";
 import { Radio, Download, CheckCircle2, Loader2, RefreshCw } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    err: "Errore durante la conversione in mono.",
+    drop: "Trascina qui il file audio stereo da convertire in traccia mono",
+    change: "Cambia file",
+    format: "Formato:",
+    mp3: "MP3 (ottimizzato per voce/podcast)",
+    wav: "WAV lossless (qualità non compressa)",
+    merging: "Unione canali L+R...",
+    convert: "Converti in traccia mono",
+    done: "Audio convertito in mono con successo!",
+    merged: "Canali fusi al centro",
+    finalSize: "Dimensione finale",
+    download: "Scarica file mono",
+    another: "Converti un altro file",
+  },
+  en: {
+    err: "Error while converting to mono.",
+    drop: "Drop the stereo audio file here to convert it to a mono track",
+    change: "Change file",
+    format: "Format:",
+    mp3: "MP3 (optimized for voice/podcasts)",
+    wav: "WAV lossless (uncompressed quality)",
+    merging: "Merging L+R channels...",
+    convert: "Convert to mono track",
+    done: "Audio converted to mono successfully!",
+    merged: "Channels merged to the center",
+    finalSize: "Final size",
+    download: "Download mono file",
+    another: "Convert another file",
+  },
+  es: {
+    err: "Error al convertir a mono.",
+    drop: "Arrastra aquí el archivo de audio estéreo para convertirlo en pista mono",
+    change: "Cambiar archivo",
+    format: "Formato:",
+    mp3: "MP3 (optimizado para voz/podcast)",
+    wav: "WAV sin pérdida (calidad sin comprimir)",
+    merging: "Uniendo canales L+R...",
+    convert: "Convertir a pista mono",
+    done: "¡Audio convertido a mono con éxito!",
+    merged: "Canales fusionados en el centro",
+    finalSize: "Tamaño final",
+    download: "Descargar archivo mono",
+    another: "Convertir otro archivo",
+  },
+  fr: {
+    err: "Erreur lors de la conversion en mono.",
+    drop: "Déposez ici le fichier audio stéréo pour le convertir en piste mono",
+    change: "Changer de fichier",
+    format: "Format :",
+    mp3: "MP3 (optimisé pour la voix/les podcasts)",
+    wav: "WAV sans perte (qualité non compressée)",
+    merging: "Fusion des canaux G+D...",
+    convert: "Convertir en piste mono",
+    done: "Audio converti en mono avec succès !",
+    merged: "Canaux fusionnés au centre",
+    finalSize: "Taille finale",
+    download: "Télécharger le fichier mono",
+    another: "Convertir un autre fichier",
+  },
+  de: {
+    err: "Fehler bei der Umwandlung in Mono.",
+    drop: "Stereo-Audiodatei hierher ziehen, um sie in eine Monospur umzuwandeln",
+    change: "Datei ändern",
+    format: "Format:",
+    mp3: "MP3 (optimiert für Sprache/Podcasts)",
+    wav: "WAV verlustfrei (unkomprimierte Qualität)",
+    merging: "L+R-Kanäle werden zusammengeführt...",
+    convert: "In Monospur umwandeln",
+    done: "Audio erfolgreich in Mono umgewandelt!",
+    merged: "Kanäle mittig zusammengeführt",
+    finalSize: "Endgröße",
+    download: "Mono-Datei herunterladen",
+    another: "Weitere Datei umwandeln",
+  },
+  pt: {
+    err: "Erro ao converter para mono.",
+    drop: "Arraste aqui o arquivo de áudio estéreo para convertê-lo em faixa mono",
+    change: "Trocar arquivo",
+    format: "Formato:",
+    mp3: "MP3 (otimizado para voz/podcast)",
+    wav: "WAV sem perdas (qualidade sem compressão)",
+    merging: "Unindo canais L+R...",
+    convert: "Converter em faixa mono",
+    done: "Áudio convertido para mono com sucesso!",
+    merged: "Canais unidos ao centro",
+    finalSize: "Tamanho final",
+    download: "Baixar arquivo mono",
+    another: "Converter outro arquivo",
+  },
+};
 
 export const AudioStereoToMonoTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [file, setFile] = useState<File | null>(null);
   const [format, setFormat] = useState<"mp3" | "wav">("mp3");
   const [processing, setProcessing] = useState(false);
@@ -57,7 +153,7 @@ export const AudioStereoToMonoTool: React.FC = () => {
       setDownloadUrl(url);
       setResultSize(blob.size);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Errore durante la conversione in mono.";
+      const msg = err instanceof Error ? err.message : s.err;
       setError(msg);
     } finally {
       setProcessing(false);
@@ -80,7 +176,7 @@ export const AudioStereoToMonoTool: React.FC = () => {
             <Dropzone
               onFilesSelected={handleFilesSelected}
               accept="audio/*"
-              helperText="Trascina qui il file audio stereo per convertirlo in traccia mono"
+              helperText={s.drop}
             />
           ) : (
             <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -93,20 +189,20 @@ export const AudioStereoToMonoTool: React.FC = () => {
                   onClick={resetAll}
                   className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
                 >
-                  Cambia File
+                  {s.change}
                 </button>
               </div>
 
               <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-zinc-500">Formato:</span>
+                  <span className="text-xs font-semibold text-zinc-500">{s.format}</span>
                   <select
                     value={format}
                     onChange={(e) => setFormat(e.target.value as "mp3" | "wav")}
                     className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs text-zinc-800 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200"
                   >
-                    <option value="mp3">MP3 (Ottimizzato per voce/podcast)</option>
-                    <option value="wav">WAV Lossless (Qualità non compressa)</option>
+                    <option value="mp3">{s.mp3}</option>
+                    <option value="wav">{s.wav}</option>
                   </select>
                 </div>
 
@@ -118,12 +214,12 @@ export const AudioStereoToMonoTool: React.FC = () => {
                   {processing ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Unione canali L+R...</span>
+                      <span>{s.merging}</span>
                     </>
                   ) : (
                     <>
                       <Radio className="h-4 w-4" />
-                      <span>Converti in Traccia Mono</span>
+                      <span>{s.convert}</span>
                     </>
                   )}
                 </button>
@@ -143,10 +239,10 @@ export const AudioStereoToMonoTool: React.FC = () => {
             <CheckCircle2 className="h-6 w-6" />
           </div>
           <h3 className="mt-4 text-xl font-bold text-zinc-900 dark:text-white">
-            Audio Convertito in Mono con Successo!
+            {s.done}
           </h3>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-            Canali fusi perfettamente al centro • Dimensione finale: {resultSize ? formatBytes(resultSize) : ""}
+            {s.merged} • {s.finalSize}: {resultSize ? formatBytes(resultSize) : ""}
           </p>
 
           <div className="mt-6 flex justify-center">
@@ -160,14 +256,14 @@ export const AudioStereoToMonoTool: React.FC = () => {
               className="flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white shadow-md hover:bg-emerald-500"
             >
               <Download className="h-4 w-4" />
-              <span>Scarica File Mono ({format.toUpperCase()})</span>
+              <span>{s.download} ({format.toUpperCase()})</span>
             </a>
             <button
               onClick={resetAll}
               className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-5 py-3 font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               <RefreshCw className="h-4 w-4" />
-              <span>Converti un Altro File</span>
+              <span>{s.another}</span>
             </button>
           </div>
         </div>

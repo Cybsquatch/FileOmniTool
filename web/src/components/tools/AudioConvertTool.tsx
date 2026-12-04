@@ -6,8 +6,116 @@ import { decodeAudioFile, encodeAudioToMp3, encodeAudioToWav } from "@/lib/clien
 import { formatBytes, sanitizeFileName } from "@/lib/security-guard";
 import { AdBanner } from "../ads/AdBanner";
 import { Music, Download, CheckCircle2, Loader2, RefreshCw, Volume2 } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    err: "Errore durante la conversione audio.",
+    drop: "Trascina qui il file audio da convertire (OGG, WAV, AAC, M4A, FLAC, WebM)",
+    change: "Cambia file",
+    output: "Formato di uscita:",
+    compressed: "MP3 (compresso)",
+    bitrate: "Qualità bitrate MP3:",
+    encoding: "Codifica Web Audio in corso...",
+    converting: "Conversione in corso...",
+    convertTo: "Converti in",
+    done: "Audio convertito con successo!",
+    format: "Formato",
+    size: "Dimensione",
+    duration: "Durata",
+    download: "Scarica file",
+    another: "Converti un altro audio",
+  },
+  en: {
+    err: "Error while converting the audio.",
+    drop: "Drop the audio file to convert here (OGG, WAV, AAC, M4A, FLAC, WebM)",
+    change: "Change file",
+    output: "Output format:",
+    compressed: "MP3 (compressed)",
+    bitrate: "MP3 bitrate quality:",
+    encoding: "Encoding with Web Audio...",
+    converting: "Converting...",
+    convertTo: "Convert to",
+    done: "Audio converted successfully!",
+    format: "Format",
+    size: "Size",
+    duration: "Duration",
+    download: "Download file",
+    another: "Convert another audio file",
+  },
+  es: {
+    err: "Error al convertir el audio.",
+    drop: "Arrastra aquí el archivo de audio a convertir (OGG, WAV, AAC, M4A, FLAC, WebM)",
+    change: "Cambiar archivo",
+    output: "Formato de salida:",
+    compressed: "MP3 (comprimido)",
+    bitrate: "Calidad de bitrate MP3:",
+    encoding: "Codificando con Web Audio...",
+    converting: "Convirtiendo...",
+    convertTo: "Convertir a",
+    done: "¡Audio convertido con éxito!",
+    format: "Formato",
+    size: "Tamaño",
+    duration: "Duración",
+    download: "Descargar archivo",
+    another: "Convertir otro audio",
+  },
+  fr: {
+    err: "Erreur lors de la conversion audio.",
+    drop: "Déposez ici le fichier audio à convertir (OGG, WAV, AAC, M4A, FLAC, WebM)",
+    change: "Changer de fichier",
+    output: "Format de sortie :",
+    compressed: "MP3 (compressé)",
+    bitrate: "Qualité du débit MP3 :",
+    encoding: "Encodage Web Audio en cours...",
+    converting: "Conversion en cours...",
+    convertTo: "Convertir en",
+    done: "Audio converti avec succès !",
+    format: "Format",
+    size: "Taille",
+    duration: "Durée",
+    download: "Télécharger le fichier",
+    another: "Convertir un autre audio",
+  },
+  de: {
+    err: "Fehler beim Konvertieren des Audios.",
+    drop: "Audiodatei zum Konvertieren hierher ziehen (OGG, WAV, AAC, M4A, FLAC, WebM)",
+    change: "Datei ändern",
+    output: "Ausgabeformat:",
+    compressed: "MP3 (komprimiert)",
+    bitrate: "MP3-Bitrate:",
+    encoding: "Web-Audio-Kodierung läuft...",
+    converting: "Wird konvertiert...",
+    convertTo: "Konvertieren in",
+    done: "Audio erfolgreich konvertiert!",
+    format: "Format",
+    size: "Größe",
+    duration: "Dauer",
+    download: "Datei herunterladen",
+    another: "Weitere Audiodatei konvertieren",
+  },
+  pt: {
+    err: "Erro ao converter o áudio.",
+    drop: "Arraste aqui o arquivo de áudio para converter (OGG, WAV, AAC, M4A, FLAC, WebM)",
+    change: "Trocar arquivo",
+    output: "Formato de saída:",
+    compressed: "MP3 (comprimido)",
+    bitrate: "Qualidade do bitrate MP3:",
+    encoding: "Codificando com Web Audio...",
+    converting: "Convertendo...",
+    convertTo: "Converter para",
+    done: "Áudio convertido com sucesso!",
+    format: "Formato",
+    size: "Tamanho",
+    duration: "Duração",
+    download: "Baixar arquivo",
+    another: "Converter outro áudio",
+  },
+};
 
 export const AudioConvertTool: React.FC<{ defaultFormat?: "mp3" | "wav" }> = ({ defaultFormat = "mp3" }) => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [file, setFile] = useState<File | null>(null);
   const [targetFormat, setTargetFormat] = useState<"mp3" | "wav">(defaultFormat);
   const [bitrate, setBitrate] = useState<128 | 192 | 320>(192);
@@ -54,7 +162,7 @@ export const AudioConvertTool: React.FC<{ defaultFormat?: "mp3" | "wav" }> = ({ 
       setDownloadUrl(url);
       setResultSize(resultBlob.size);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Errore durante la conversione audio.";
+      const msg = err instanceof Error ? err.message : s.err;
       setError(msg);
     } finally {
       setProcessing(false);
@@ -80,7 +188,7 @@ export const AudioConvertTool: React.FC<{ defaultFormat?: "mp3" | "wav" }> = ({ 
               multiple={false}
               maxSizeMB={80}
               onFilesSelected={handleFilesSelected}
-              helperText="Trascina qui il file audio da convertire (OGG, WAV, AAC, M4A, FLAC, WebM)"
+              helperText={s.drop}
             />
           ) : (
             <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -97,14 +205,14 @@ export const AudioConvertTool: React.FC<{ defaultFormat?: "mp3" | "wav" }> = ({ 
                   </div>
                 </div>
                 <button onClick={resetAll} className="text-xs text-red-600 hover:underline">
-                  Cambia file
+                  {s.change}
                 </button>
               </div>
 
               <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <div>
                   <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                    Formato di Uscita:
+                    {s.output}
                   </label>
                   <div className="mt-2 grid grid-cols-2 gap-2">
                     {(["mp3", "wav"] as const).map((fmt) => (
@@ -118,7 +226,7 @@ export const AudioConvertTool: React.FC<{ defaultFormat?: "mp3" | "wav" }> = ({ 
                             : "border-zinc-200 bg-zinc-50/50 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
                         }`}
                       >
-                        {fmt === "mp3" ? "MP3 (Compresso)" : "WAV (Lossless)"}
+                        {fmt === "mp3" ? s.compressed : "WAV (Lossless)"}
                       </button>
                     ))}
                   </div>
@@ -127,7 +235,7 @@ export const AudioConvertTool: React.FC<{ defaultFormat?: "mp3" | "wav" }> = ({ 
                 {targetFormat === "mp3" && (
                   <div>
                     <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                      Qualità Bitrate MP3:
+                      {s.bitrate}
                     </label>
                     <div className="mt-2 grid grid-cols-3 gap-2">
                       {([128, 192, 320] as const).map((rate) => (
@@ -152,7 +260,7 @@ export const AudioConvertTool: React.FC<{ defaultFormat?: "mp3" | "wav" }> = ({ 
               {processing && (
                 <div className="mt-6 space-y-2">
                   <div className="flex justify-between text-xs text-zinc-600 dark:text-zinc-400">
-                    <span>Codifica Web Audio in corso...</span>
+                    <span>{s.encoding}</span>
                     <span>{progress}%</span>
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
@@ -179,12 +287,12 @@ export const AudioConvertTool: React.FC<{ defaultFormat?: "mp3" | "wav" }> = ({ 
                   {processing ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Conversione in corso...</span>
+                      <span>{s.converting}</span>
                     </>
                   ) : (
                     <>
                       <Volume2 className="h-4 w-4" />
-                      <span>Converti in {targetFormat.toUpperCase()}</span>
+                      <span>{s.convertTo} {targetFormat.toUpperCase()}</span>
                     </>
                   )}
                 </button>
@@ -199,11 +307,11 @@ export const AudioConvertTool: React.FC<{ defaultFormat?: "mp3" | "wav" }> = ({ 
           </div>
 
           <h3 className="mt-4 text-lg font-bold text-zinc-900 dark:text-white">
-            Audio Convertito con Successo!
+            {s.done}
           </h3>
           <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-            Formato: {targetFormat.toUpperCase()} • Dimensione: {resultSize ? formatBytes(resultSize) : ""} 
-            {duration ? ` • Durata: ${duration}s` : ""}
+            {s.format}: {targetFormat.toUpperCase()} • {s.size}: {resultSize ? formatBytes(resultSize) : ""} 
+            {duration ? ` • ${s.duration}: ${duration}s` : ""}
           </p>
 
           {/* Anteprima Player Audio locale */}
@@ -218,14 +326,14 @@ export const AudioConvertTool: React.FC<{ defaultFormat?: "mp3" | "wav" }> = ({ 
               className="inline-flex items-center gap-2 rounded-xl bg-purple-600 px-7 py-3 text-sm font-bold text-white shadow-lg shadow-purple-600/30 transition hover:bg-purple-700 active:scale-95"
             >
               <Download className="h-4 w-4" />
-              <span>Scarica File {targetFormat.toUpperCase()}</span>
+              <span>{s.download} {targetFormat.toUpperCase()}</span>
             </a>
             <button
               onClick={resetAll}
               className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-4 py-3 text-xs font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Converti un altro audio</span>
+              <span>{s.another}</span>
             </button>
           </div>
 

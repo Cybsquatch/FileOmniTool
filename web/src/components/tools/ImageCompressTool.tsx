@@ -6,8 +6,110 @@ import { compressImage, CompressionResult } from "@/lib/client-engines/image-eng
 import { formatBytes, sanitizeFileName } from "@/lib/security-guard";
 import { AdBanner } from "../ads/AdBanner";
 import { Minimize2, Download, CheckCircle2, Loader2, RefreshCw, Zap } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    err: "Errore durante la compressione dell'immagine.",
+    drop: "Trascina la foto da comprimere (PNG, JPG, WebP)",
+    original: "Dimensione originale",
+    change: "Cambia file",
+    quality: "Qualità di compressione",
+    high: "Alta fedeltà",
+    balanced: "Bilanciata (consigliata)",
+    max: "Massimo risparmio",
+    optimizing: "Ottimizzazione in corso...",
+    compress: "Comprimi immagine",
+    done: "Compressione completata con successo!",
+    saved: "risparmiati",
+    download: "Scarica immagine ottimizzata",
+    another: "Comprimi un'altra",
+  },
+  en: {
+    err: "Error while compressing the image.",
+    drop: "Drop the photo to compress (PNG, JPG, WebP)",
+    original: "Original size",
+    change: "Change file",
+    quality: "Compression quality",
+    high: "High fidelity",
+    balanced: "Balanced (recommended)",
+    max: "Maximum savings",
+    optimizing: "Optimizing...",
+    compress: "Compress image",
+    done: "Compression completed successfully!",
+    saved: "saved",
+    download: "Download optimized image",
+    another: "Compress another",
+  },
+  es: {
+    err: "Error al comprimir la imagen.",
+    drop: "Arrastra la foto que quieres comprimir (PNG, JPG, WebP)",
+    original: "Tamaño original",
+    change: "Cambiar archivo",
+    quality: "Calidad de compresión",
+    high: "Alta fidelidad",
+    balanced: "Equilibrada (recomendada)",
+    max: "Máximo ahorro",
+    optimizing: "Optimizando...",
+    compress: "Comprimir imagen",
+    done: "¡Compresión completada con éxito!",
+    saved: "ahorrado",
+    download: "Descargar imagen optimizada",
+    another: "Comprimir otra",
+  },
+  fr: {
+    err: "Erreur lors de la compression de l'image.",
+    drop: "Déposez la photo à compresser (PNG, JPG, WebP)",
+    original: "Taille d'origine",
+    change: "Changer de fichier",
+    quality: "Qualité de compression",
+    high: "Haute fidélité",
+    balanced: "Équilibrée (recommandée)",
+    max: "Économie maximale",
+    optimizing: "Optimisation en cours...",
+    compress: "Compresser l'image",
+    done: "Compression terminée avec succès !",
+    saved: "économisés",
+    download: "Télécharger l'image optimisée",
+    another: "Compresser une autre",
+  },
+  de: {
+    err: "Fehler beim Komprimieren des Bildes.",
+    drop: "Foto zum Komprimieren hierher ziehen (PNG, JPG, WebP)",
+    original: "Originalgröße",
+    change: "Datei ändern",
+    quality: "Kompressionsqualität",
+    high: "Hohe Qualität",
+    balanced: "Ausgewogen (empfohlen)",
+    max: "Maximale Ersparnis",
+    optimizing: "Wird optimiert...",
+    compress: "Bild komprimieren",
+    done: "Komprimierung erfolgreich abgeschlossen!",
+    saved: "gespart",
+    download: "Optimiertes Bild herunterladen",
+    another: "Weiteres komprimieren",
+  },
+  pt: {
+    err: "Erro ao comprimir a imagem.",
+    drop: "Arraste a foto que deseja comprimir (PNG, JPG, WebP)",
+    original: "Tamanho original",
+    change: "Trocar arquivo",
+    quality: "Qualidade da compressão",
+    high: "Alta fidelidade",
+    balanced: "Equilibrada (recomendada)",
+    max: "Máxima economia",
+    optimizing: "Otimizando...",
+    compress: "Comprimir imagem",
+    done: "Compressão concluída com sucesso!",
+    saved: "economizados",
+    download: "Baixar imagem otimizada",
+    another: "Comprimir outra",
+  },
+};
 
 export const ImageCompressTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [file, setFile] = useState<File | null>(null);
   const [quality, setQuality] = useState<number>(0.75);
   const [processing, setProcessing] = useState(false);
@@ -32,7 +134,7 @@ export const ImageCompressTool: React.FC = () => {
       const res = await compressImage(file, quality);
       setResult(res);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Errore durante la compressione dell'immagine.";
+      const msg = err instanceof Error ? err.message : s.err;
       setError(msg);
     } finally {
       setProcessing(false);
@@ -55,7 +157,7 @@ export const ImageCompressTool: React.FC = () => {
               multiple={false}
               maxSizeMB={50}
               onFilesSelected={handleFilesSelected}
-              helperText="Trascina la foto da comprimere (PNG, JPG, WebP)"
+              helperText={s.drop}
             />
           ) : (
             <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -64,18 +166,18 @@ export const ImageCompressTool: React.FC = () => {
                   <h4 className="font-semibold text-zinc-900 dark:text-white">
                     {sanitizeFileName(file.name)}
                   </h4>
-                  <p className="text-xs text-zinc-500">Dimensione originale: {formatBytes(file.size)}</p>
+                  <p className="text-xs text-zinc-500">{s.original}: {formatBytes(file.size)}</p>
                 </div>
                 <button onClick={resetAll} className="text-xs text-red-600 hover:underline">
-                  Cambia file
+                  {s.change}
                 </button>
               </div>
 
               <div className="mt-6 space-y-3">
                 <div className="flex justify-between text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                  <span>Qualità Compressione: {Math.round(quality * 100)}%</span>
+                  <span>{s.quality}: {Math.round(quality * 100)}%</span>
                   <span className="text-emerald-600 dark:text-emerald-400">
-                    {quality >= 0.8 ? "Alta Fedeltà" : quality >= 0.5 ? "Bilanciata (Consigliata)" : "Massimo Risparmio"}
+                    {quality >= 0.8 ? s.high : quality >= 0.5 ? s.balanced : s.max}
                   </span>
                 </div>
                 <input
@@ -104,12 +206,12 @@ export const ImageCompressTool: React.FC = () => {
                   {processing ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Ottimizzazione in corso...</span>
+                      <span>{s.optimizing}</span>
                     </>
                   ) : (
                     <>
                       <Minimize2 className="h-4 w-4" />
-                      <span>Comprimi Immagine</span>
+                      <span>{s.compress}</span>
                     </>
                   )}
                 </button>
@@ -124,7 +226,7 @@ export const ImageCompressTool: React.FC = () => {
           </div>
 
           <h3 className="mt-4 text-lg font-bold text-zinc-900 dark:text-white">
-            Compressione Ultimata con Successo!
+            {s.done}
           </h3>
 
           <div className="mt-3 flex items-center justify-center gap-4 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
@@ -132,7 +234,7 @@ export const ImageCompressTool: React.FC = () => {
             <span>&rarr;</span>
             <span className="text-emerald-600 font-bold dark:text-emerald-400">{formatBytes(result.newSize)}</span>
             <span className="flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200">
-              <Zap className="h-3 w-3" /> -{result.savingsPercent}% risparmiati
+              <Zap className="h-3 w-3" /> -{result.savingsPercent}% {s.saved}
             </span>
           </div>
 
@@ -143,14 +245,14 @@ export const ImageCompressTool: React.FC = () => {
               className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-7 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/30 transition hover:bg-emerald-700 active:scale-95"
             >
               <Download className="h-4 w-4" />
-              <span>Scarica Immagine Ottimizzata</span>
+              <span>{s.download}</span>
             </a>
             <button
               onClick={resetAll}
               className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-4 py-3 text-xs font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Comprimi un&apos;altra</span>
+              <span>{s.another}</span>
             </button>
           </div>
 

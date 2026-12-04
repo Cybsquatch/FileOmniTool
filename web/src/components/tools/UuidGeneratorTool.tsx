@@ -3,8 +3,80 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { AdBanner } from "../ads/AdBanner";
 import { Fingerprint, Copy, Check, Download, RefreshCw } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    generated: "UUID v4 generati (standard RFC 4122)",
+    regen: "Rigenera",
+    copied: "Copiati!",
+    copyAll: "Copia tutti",
+    download: "Scarica .TXT",
+    qty: "Quantità:",
+    upper: "MAIUSCOLO",
+    noDash: "Rimuovi trattini (-)",
+    quotes: "Racchiudi tra virgolette (\"...\")",
+  },
+  en: {
+    generated: "UUID v4 generated (RFC 4122 standard)",
+    regen: "Regenerate",
+    copied: "Copied!",
+    copyAll: "Copy all",
+    download: "Download .TXT",
+    qty: "Quantity:",
+    upper: "UPPERCASE",
+    noDash: "Remove hyphens (-)",
+    quotes: "Wrap in quotes (\"...\")",
+  },
+  es: {
+    generated: "UUID v4 generados (estándar RFC 4122)",
+    regen: "Regenerar",
+    copied: "¡Copiados!",
+    copyAll: "Copiar todos",
+    download: "Descargar .TXT",
+    qty: "Cantidad:",
+    upper: "MAYÚSCULAS",
+    noDash: "Quitar guiones (-)",
+    quotes: "Entre comillas (\"...\")",
+  },
+  fr: {
+    generated: "UUID v4 générés (norme RFC 4122)",
+    regen: "Régénérer",
+    copied: "Copiés !",
+    copyAll: "Tout copier",
+    download: "Télécharger .TXT",
+    qty: "Quantité :",
+    upper: "MAJUSCULES",
+    noDash: "Supprimer les tirets (-)",
+    quotes: "Entourer de guillemets (\"...\")",
+  },
+  de: {
+    generated: "UUID v4 erzeugt (Standard RFC 4122)",
+    regen: "Neu erzeugen",
+    copied: "Kopiert!",
+    copyAll: "Alle kopieren",
+    download: ".TXT herunterladen",
+    qty: "Anzahl:",
+    upper: "GROSSBUCHSTABEN",
+    noDash: "Bindestriche entfernen (-)",
+    quotes: "In Anführungszeichen setzen (\"...\")",
+  },
+  pt: {
+    generated: "UUID v4 gerados (padrão RFC 4122)",
+    regen: "Gerar novamente",
+    copied: "Copiados!",
+    copyAll: "Copiar todos",
+    download: "Baixar .TXT",
+    qty: "Quantidade:",
+    upper: "MAIÚSCULAS",
+    noDash: "Remover hífens (-)",
+    quotes: "Entre aspas (\"...\")",
+  },
+};
 
 export const UuidGeneratorTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [quantity, setQuantity] = useState(5);
   const [uppercase, setUppercase] = useState(false);
   const [noHyphens, setNoHyphens] = useState(false);
@@ -66,7 +138,7 @@ export const UuidGeneratorTool: React.FC = () => {
               <Fingerprint className="h-4 w-4" />
             </span>
             <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-              {quantity} UUID v4 generati (RFC 4122 Standard)
+              {quantity} {s.generated}
             </span>
           </div>
 
@@ -76,21 +148,21 @@ export const UuidGeneratorTool: React.FC = () => {
               className="flex items-center gap-1 rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               <RefreshCw className="h-3.5 w-3.5 text-zinc-400" />
-              <span>Rigenera</span>
+              <span>{s.regen}</span>
             </button>
             <button
               onClick={copyAll}
               className="flex items-center gap-1 rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copied ? "Copiati!" : "Copia Tutti"}</span>
+              <span>{copied ? s.copied : s.copyAll}</span>
             </button>
             <button
               onClick={downloadText}
               className="flex items-center gap-1 rounded-xl bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-blue-700 active:scale-95"
             >
               <Download className="h-3.5 w-3.5" />
-              <span>Scarica .TXT</span>
+              <span>{s.download}</span>
             </button>
           </div>
         </div>
@@ -98,7 +170,7 @@ export const UuidGeneratorTool: React.FC = () => {
         {/* Configuration Options */}
         <div className="mt-4 flex flex-wrap items-center gap-4 rounded-xl bg-zinc-50 p-3 text-xs dark:bg-zinc-800/60">
           <div className="flex items-center gap-2">
-            <label className="font-semibold text-zinc-700 dark:text-zinc-300">Quantità:</label>
+            <label className="font-semibold text-zinc-700 dark:text-zinc-300">{s.qty}</label>
             <input
               type="number"
               min={1}
@@ -116,7 +188,7 @@ export const UuidGeneratorTool: React.FC = () => {
               onChange={(e) => setUppercase(e.target.checked)}
               className="rounded text-blue-600"
             />
-            <span>MAIUSCOLO</span>
+            <span>{s.upper}</span>
           </label>
 
           <label className="flex cursor-pointer items-center gap-1.5 text-zinc-600 dark:text-zinc-300">
@@ -126,7 +198,7 @@ export const UuidGeneratorTool: React.FC = () => {
               onChange={(e) => setNoHyphens(e.target.checked)}
               className="rounded text-blue-600"
             />
-            <span>Rimuovi trattini (-)</span>
+            <span>{s.noDash}</span>
           </label>
 
           <label className="flex cursor-pointer items-center gap-1.5 text-zinc-600 dark:text-zinc-300">
@@ -136,7 +208,7 @@ export const UuidGeneratorTool: React.FC = () => {
               onChange={(e) => setWrapQuotes(e.target.checked)}
               className="rounded text-blue-600"
             />
-            <span>Avvolgi tra virgolette (&quot;...&quot;)</span>
+            <span>{s.quotes}</span>
           </label>
         </div>
 

@@ -2,8 +2,68 @@
 
 import React, { useState } from "react";
 import { Pipette, Copy, Check } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    print: "CMYK (stampa)",
+    title: "Convertitore di formati colore",
+    light: "Sfondo chiaro",
+    dark: "Sfondo scuro",
+    picker: "Selettore visivo e codice HEX",
+    copied: "Copiato!",
+    copy: "Copia",
+  },
+  en: {
+    print: "CMYK (print)",
+    title: "Color format converter",
+    light: "Light background",
+    dark: "Dark background",
+    picker: "Visual picker and HEX code",
+    copied: "Copied!",
+    copy: "Copy",
+  },
+  es: {
+    print: "CMYK (impresión)",
+    title: "Conversor de formatos de color",
+    light: "Fondo claro",
+    dark: "Fondo oscuro",
+    picker: "Selector visual y código HEX",
+    copied: "¡Copiado!",
+    copy: "Copiar",
+  },
+  fr: {
+    print: "CMJN (impression)",
+    title: "Convertisseur de formats de couleur",
+    light: "Fond clair",
+    dark: "Fond sombre",
+    picker: "Sélecteur visuel et code HEX",
+    copied: "Copié !",
+    copy: "Copier",
+  },
+  de: {
+    print: "CMYK (Druck)",
+    title: "Farbformat-Konverter",
+    light: "Heller Hintergrund",
+    dark: "Dunkler Hintergrund",
+    picker: "Farbwähler und HEX-Code",
+    copied: "Kopiert!",
+    copy: "Kopieren",
+  },
+  pt: {
+    print: "CMYK (impressão)",
+    title: "Conversor de formatos de cor",
+    light: "Fundo claro",
+    dark: "Fundo escuro",
+    picker: "Seletor visual e código HEX",
+    copied: "Copiado!",
+    copy: "Copiar",
+  },
+};
 
 export const ColorConverterTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [hex, setHex] = useState<string>("#10b981");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
@@ -79,7 +139,7 @@ export const ColorConverterTool: React.FC = () => {
     { key: "hex", label: "HEX", value: hex.toUpperCase() },
     { key: "rgb", label: "RGB", value: `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})` },
     { key: "hsl", label: "HSL", value: `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)` },
-    { key: "cmyk", label: "CMYK (Stampa)", value: `cmyk(${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%)` },
+    { key: "cmyk", label: s.print, value: `cmyk(${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%)` },
     { key: "css", label: "CSS Variable", value: `--color-primary: ${hex.toLowerCase()};` },
   ];
 
@@ -100,7 +160,7 @@ export const ColorConverterTool: React.FC = () => {
       <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
         <div className="flex items-center gap-2 border-b border-zinc-100 pb-4 dark:border-zinc-800">
           <Pipette className="h-5 w-5 text-emerald-600" />
-          <h3 className="font-semibold text-zinc-900 dark:text-white">Convertitore Formati Colore</h3>
+          <h3 className="font-semibold text-zinc-900 dark:text-white">{s.title}</h3>
         </div>
 
         {/* Color preview & picker */}
@@ -121,7 +181,7 @@ export const ColorConverterTool: React.FC = () => {
                 hsl.l > 55 ? "text-zinc-800" : "text-zinc-200"
               }`}
             >
-              {hsl.l > 55 ? "Sfondo Chiaro" : "Sfondo Scuro"}
+              {hsl.l > 55 ? s.light : s.dark}
             </span>
           </div>
 
@@ -134,7 +194,7 @@ export const ColorConverterTool: React.FC = () => {
                 className="h-12 w-14 cursor-pointer rounded-xl border-0 bg-transparent p-0"
               />
               <div className="flex-1">
-                <label className="text-xs font-semibold text-zinc-500">Selettore Visivo & Codice HEX</label>
+                <label className="text-xs font-semibold text-zinc-500">{s.picker}</label>
                 <input
                   type="text"
                   value={hex}
@@ -206,7 +266,7 @@ export const ColorConverterTool: React.FC = () => {
                 className="flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
               >
                 {copiedKey === fmt.key ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-                <span>{copiedKey === fmt.key ? "Copiato!" : "Copia"}</span>
+                <span>{copiedKey === fmt.key ? s.copied : s.copy}</span>
               </button>
             </div>
           ))}

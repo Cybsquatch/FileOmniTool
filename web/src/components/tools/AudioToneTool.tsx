@@ -3,8 +3,92 @@
 import React, { useState, useRef, useEffect } from "react";
 import { encodeAudioToWav } from "@/lib/client-engines/audio-engine";
 import { Play, Square, Download, Volume2, Sparkles } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    presets: "Frequenze rapide e pulizia smartphone",
+    water: "Espulsione acqua dall'altoparlante",
+    relax: "Frequenza armonica e relax",
+    tuner: "Diapason e accordatore",
+    beep: "Test audio standard e bip",
+    freq: "Frequenza sonora:",
+    wave: "Forma d'onda",
+    volume: "Volume di uscita",
+    play: "Riproduci frequenza",
+    stop: "Interrompi riproduzione",
+    download: "Scarica audio WAV (5 sec)",
+  },
+  en: {
+    presets: "Quick frequencies and phone speaker cleaning",
+    water: "Eject water from the speaker",
+    relax: "Harmonic frequency and relaxation",
+    tuner: "Tuning fork and tuner",
+    beep: "Standard audio test and beep",
+    freq: "Sound frequency:",
+    wave: "Waveform",
+    volume: "Output volume",
+    play: "Play frequency",
+    stop: "Stop playback",
+    download: "Download WAV audio (5 sec)",
+  },
+  es: {
+    presets: "Frecuencias rápidas y limpieza del móvil",
+    water: "Expulsar agua del altavoz",
+    relax: "Frecuencia armónica y relajación",
+    tuner: "Diapasón y afinador",
+    beep: "Prueba de audio estándar y pitido",
+    freq: "Frecuencia de sonido:",
+    wave: "Forma de onda",
+    volume: "Volumen de salida",
+    play: "Reproducir frecuencia",
+    stop: "Detener reproducción",
+    download: "Descargar audio WAV (5 s)",
+  },
+  fr: {
+    presets: "Fréquences rapides et nettoyage du smartphone",
+    water: "Éjecter l'eau du haut-parleur",
+    relax: "Fréquence harmonique et relaxation",
+    tuner: "Diapason et accordeur",
+    beep: "Test audio standard et bip",
+    freq: "Fréquence sonore :",
+    wave: "Forme d'onde",
+    volume: "Volume de sortie",
+    play: "Lire la fréquence",
+    stop: "Arrêter la lecture",
+    download: "Télécharger l'audio WAV (5 s)",
+  },
+  de: {
+    presets: "Schnellfrequenzen und Handy-Lautsprecherreinigung",
+    water: "Wasser aus dem Lautsprecher entfernen",
+    relax: "Harmonische Frequenz und Entspannung",
+    tuner: "Stimmgabel und Stimmgerät",
+    beep: "Standard-Audiotest und Piepton",
+    freq: "Tonfrequenz:",
+    wave: "Wellenform",
+    volume: "Ausgangslautstärke",
+    play: "Frequenz abspielen",
+    stop: "Wiedergabe stoppen",
+    download: "WAV-Audio herunterladen (5 Sek.)",
+  },
+  pt: {
+    presets: "Frequências rápidas e limpeza do celular",
+    water: "Expulsar água do alto-falante",
+    relax: "Frequência harmônica e relaxamento",
+    tuner: "Diapasão e afinador",
+    beep: "Teste de áudio padrão e bipe",
+    freq: "Frequência sonora:",
+    wave: "Forma de onda",
+    volume: "Volume de saída",
+    play: "Reproduzir frequência",
+    stop: "Parar reprodução",
+    download: "Baixar áudio WAV (5 s)",
+  },
+};
 
 export const AudioToneTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [frequency, setFrequency] = useState<number>(165);
   const [waveType, setWaveType] = useState<OscillatorType>("sine");
   const [volume, setVolume] = useState<number>(0.8);
@@ -112,7 +196,7 @@ export const AudioToneTool: React.FC = () => {
         {/* Presets */}
         <div>
           <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-            Frequenze Rapide e Pulizia Smartphone
+            {s.presets}
           </label>
           <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <button
@@ -128,7 +212,7 @@ export const AudioToneTool: React.FC = () => {
                 <Sparkles className="h-4 w-4 text-emerald-600" />
                 <span>165 Hz</span>
               </div>
-              <div className="mt-1 text-[11px] text-zinc-500">Espulsione Acqua Altoparlante</div>
+              <div className="mt-1 text-[11px] text-zinc-500">{s.water}</div>
             </button>
 
             <button
@@ -141,7 +225,7 @@ export const AudioToneTool: React.FC = () => {
               }`}
             >
               <div className="font-bold text-sm">432 Hz</div>
-              <div className="mt-1 text-[11px] text-zinc-500">Frequenza Armonica & Relax</div>
+              <div className="mt-1 text-[11px] text-zinc-500">{s.relax}</div>
             </button>
 
             <button
@@ -154,7 +238,7 @@ export const AudioToneTool: React.FC = () => {
               }`}
             >
               <div className="font-bold text-sm">440 Hz (La)</div>
-              <div className="mt-1 text-[11px] text-zinc-500">Diapason & Accordatore</div>
+              <div className="mt-1 text-[11px] text-zinc-500">{s.tuner}</div>
             </button>
 
             <button
@@ -167,7 +251,7 @@ export const AudioToneTool: React.FC = () => {
               }`}
             >
               <div className="font-bold text-sm">1.000 Hz</div>
-              <div className="mt-1 text-[11px] text-zinc-500">Test Audio Standard & Bip</div>
+              <div className="mt-1 text-[11px] text-zinc-500">{s.beep}</div>
             </button>
           </div>
         </div>
@@ -176,7 +260,7 @@ export const AudioToneTool: React.FC = () => {
         <div className="mt-6 border-t border-zinc-100 pt-6 dark:border-zinc-800">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              Frequenza Sonora:
+              {s.freq}
             </span>
             <div className="flex items-center gap-2">
               <input
@@ -206,7 +290,7 @@ export const AudioToneTool: React.FC = () => {
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              Forma d'Onda
+              {s.wave}
             </label>
             <div className="mt-2 flex gap-2">
               {(["sine", "triangle", "square", "sawtooth"] as OscillatorType[]).map((type) => (
@@ -228,7 +312,7 @@ export const AudioToneTool: React.FC = () => {
 
           <div>
             <div className="flex items-center justify-between text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-              <span className="uppercase tracking-wider">Volume Output</span>
+              <span className="uppercase tracking-wider">{s.volume}</span>
               <span>{Math.round(volume * 100)}%</span>
             </div>
             <div className="mt-3 flex items-center gap-2">
@@ -255,7 +339,7 @@ export const AudioToneTool: React.FC = () => {
                 className="flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white shadow-sm hover:bg-emerald-500"
               >
                 <Play className="h-5 w-5 fill-current" />
-                <span>Riproduci Frequenza</span>
+                <span>{s.play}</span>
               </button>
             ) : (
               <button
@@ -263,7 +347,7 @@ export const AudioToneTool: React.FC = () => {
                 className="flex items-center gap-2 rounded-xl bg-rose-600 px-6 py-3 font-semibold text-white shadow-sm hover:bg-rose-500"
               >
                 <Square className="h-5 w-5 fill-current" />
-                <span>Interrompi Riproduzione</span>
+                <span>{s.stop}</span>
               </button>
             )}
           </div>
@@ -273,7 +357,7 @@ export const AudioToneTool: React.FC = () => {
             className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-5 py-3 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
           >
             <Download className="h-4 w-4" />
-            <span>Scarica Audio WAV (5 sec)</span>
+            <span>{s.download}</span>
           </button>
         </div>
       </div>

@@ -3,8 +3,128 @@
 import React, { useState, useRef, useEffect } from "react";
 import jsQR from "jsqr";
 import { QrCode, Camera, Upload, Copy, Check, ExternalLink, ShieldCheck, RefreshCw } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    notFound: "Nessun codice QR valido rilevato nell'immagine. Prova con un'immagine più nitida o ravvicinata.",
+    camErr: "Impossibile accedere alla fotocamera. Verifica i permessi del browser.",
+    privacyTitle: "Scansione 100% locale:",
+    privacy: "le immagini e i fotogrammi della videocamera vengono decodificati direttamente dal processore del tuo dispositivo. Nessun dato video viene inviato a server esterni.",
+    uploadTab: "Carica immagine / screenshot",
+    cameraTab: "Inquadra con la fotocamera",
+    drop: "Trascina qui l'immagine o lo screenshot del QR code",
+    dropHint: "PNG, JPG, WebP, GIF (anche da WhatsApp o fatture)",
+    point: "Punta la fotocamera verso il codice QR",
+    off: "Disattiva",
+    restart: "Riavvia fotocamera",
+    detected: "Contenuto rilevato:",
+    chars: "caratteri",
+    copied: "Copiato!",
+    copy: "Copia testo",
+    open: "Apri link",
+    again: "Nuova scansione",
+  },
+  en: {
+    notFound: "No valid QR code found in the image. Try a sharper or closer image.",
+    camErr: "Could not access the camera. Check your browser permissions.",
+    privacyTitle: "100% local scanning:",
+    privacy: "images and camera frames are decoded directly by your device's processor. No video data is sent to external servers.",
+    uploadTab: "Upload image / screenshot",
+    cameraTab: "Scan with camera",
+    drop: "Drop the QR code image or screenshot here",
+    dropHint: "PNG, JPG, WebP, GIF (including from WhatsApp or invoices)",
+    point: "Point the camera at the QR code",
+    off: "Turn off",
+    restart: "Restart camera",
+    detected: "Detected content:",
+    chars: "characters",
+    copied: "Copied!",
+    copy: "Copy text",
+    open: "Open link",
+    again: "New scan",
+  },
+  es: {
+    notFound: "No se detectó ningún código QR válido en la imagen. Prueba con una imagen más nítida o más cercana.",
+    camErr: "No se pudo acceder a la cámara. Revisa los permisos del navegador.",
+    privacyTitle: "Escaneo 100% local:",
+    privacy: "las imágenes y los fotogramas de la cámara se decodifican directamente en el procesador de tu dispositivo. Ningún dato de vídeo se envía a servidores externos.",
+    uploadTab: "Subir imagen / captura",
+    cameraTab: "Escanear con la cámara",
+    drop: "Arrastra aquí la imagen o captura del código QR",
+    dropHint: "PNG, JPG, WebP, GIF (también de WhatsApp o facturas)",
+    point: "Apunta la cámara al código QR",
+    off: "Desactivar",
+    restart: "Reiniciar cámara",
+    detected: "Contenido detectado:",
+    chars: "caracteres",
+    copied: "¡Copiado!",
+    copy: "Copiar texto",
+    open: "Abrir enlace",
+    again: "Nuevo escaneo",
+  },
+  fr: {
+    notFound: "Aucun QR code valide détecté dans l'image. Essayez avec une image plus nette ou plus rapprochée.",
+    camErr: "Impossible d'accéder à la caméra. Vérifiez les autorisations du navigateur.",
+    privacyTitle: "Scan 100 % local :",
+    privacy: "les images et les trames de la caméra sont décodées directement par le processeur de votre appareil. Aucune donnée vidéo n'est envoyée à des serveurs externes.",
+    uploadTab: "Importer une image / capture",
+    cameraTab: "Scanner avec la caméra",
+    drop: "Déposez ici l'image ou la capture du QR code",
+    dropHint: "PNG, JPG, WebP, GIF (y compris depuis WhatsApp ou des factures)",
+    point: "Pointez la caméra vers le QR code",
+    off: "Désactiver",
+    restart: "Relancer la caméra",
+    detected: "Contenu détecté :",
+    chars: "caractères",
+    copied: "Copié !",
+    copy: "Copier le texte",
+    open: "Ouvrir le lien",
+    again: "Nouveau scan",
+  },
+  de: {
+    notFound: "Kein gültiger QR-Code im Bild gefunden. Versuche es mit einem schärferen oder näheren Bild.",
+    camErr: "Kein Zugriff auf die Kamera. Prüfe die Browser-Berechtigungen.",
+    privacyTitle: "100 % lokaler Scan:",
+    privacy: "Bilder und Kameraframes werden direkt vom Prozessor deines Geräts dekodiert. Es werden keine Videodaten an externe Server gesendet.",
+    uploadTab: "Bild / Screenshot hochladen",
+    cameraTab: "Mit der Kamera scannen",
+    drop: "Bild oder Screenshot des QR-Codes hierher ziehen",
+    dropHint: "PNG, JPG, WebP, GIF (auch aus WhatsApp oder Rechnungen)",
+    point: "Richte die Kamera auf den QR-Code",
+    off: "Ausschalten",
+    restart: "Kamera neu starten",
+    detected: "Erkannter Inhalt:",
+    chars: "Zeichen",
+    copied: "Kopiert!",
+    copy: "Text kopieren",
+    open: "Link öffnen",
+    again: "Neuer Scan",
+  },
+  pt: {
+    notFound: "Nenhum QR code válido detectado na imagem. Tente uma imagem mais nítida ou mais próxima.",
+    camErr: "Não foi possível acessar a câmera. Verifique as permissões do navegador.",
+    privacyTitle: "Leitura 100% local:",
+    privacy: "as imagens e os quadros da câmera são decodificados diretamente pelo processador do seu dispositivo. Nenhum dado de vídeo é enviado a servidores externos.",
+    uploadTab: "Enviar imagem / captura",
+    cameraTab: "Ler com a câmera",
+    drop: "Arraste aqui a imagem ou captura do QR code",
+    dropHint: "PNG, JPG, WebP, GIF (inclusive do WhatsApp ou de faturas)",
+    point: "Aponte a câmera para o QR code",
+    off: "Desativar",
+    restart: "Reiniciar câmera",
+    detected: "Conteúdo detectado:",
+    chars: "caracteres",
+    copied: "Copiado!",
+    copy: "Copiar texto",
+    open: "Abrir link",
+    again: "Nova leitura",
+  },
+};
 
 export const QrScannerTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [activeTab, setActiveTab] = useState<"upload" | "camera">("upload");
   const [scanResult, setScanResult] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -43,7 +163,7 @@ export const QrScannerTool: React.FC = () => {
         if (code && code.data) {
           setScanResult(code.data);
         } else {
-          setScanError("Nessun codice QR valido rilevato nell'immagine. Prova con un'immagine più nitida o ravvicinata.");
+          setScanError(s.notFound);
         }
       };
     };
@@ -68,7 +188,7 @@ export const QrScannerTool: React.FC = () => {
       }
     } catch (err: any) {
       console.error("Errore accesso fotocamera:", err);
-      setScanError("Impossibile accedere alla fotocamera. Verifica i permessi del browser.");
+      setScanError(s.camErr);
     }
   };
 
@@ -129,7 +249,7 @@ export const QrScannerTool: React.FC = () => {
       <div className="mb-6 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300">
         <ShieldCheck className="h-6 w-6 shrink-0 text-emerald-600 dark:text-emerald-400" />
         <div className="text-sm">
-          <strong>Scansione 100% Locale:</strong> Le immagini e i fotogrammi della videocamera vengono decodificati direttamente dal processore del tuo dispositivo. Nessun dato video viene inviato a server esterni.
+          <strong>{s.privacyTitle}</strong> {s.privacy}
         </div>
       </div>
 
@@ -147,7 +267,7 @@ export const QrScannerTool: React.FC = () => {
                 : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
             }`}
           >
-            <Upload className="h-4 w-4" /> Carica Immagine / Screenshot
+            <Upload className="h-4 w-4" /> {s.uploadTab}
           </button>
           <button
             onClick={() => {
@@ -160,7 +280,7 @@ export const QrScannerTool: React.FC = () => {
                 : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
             }`}
           >
-            <Camera className="h-4 w-4" /> Inquadra con Fotocamera
+            <Camera className="h-4 w-4" /> {s.cameraTab}
           </button>
         </div>
 
@@ -170,9 +290,9 @@ export const QrScannerTool: React.FC = () => {
             <label className="flex h-56 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-zinc-300 bg-zinc-50 transition hover:border-emerald-500 hover:bg-emerald-50/20 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:border-emerald-500">
               <QrCode className="h-12 w-12 text-zinc-400" />
               <span className="mt-3 text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                Trascina qui l&apos;immagine o screenshot del QR Code
+                {s.drop}
               </span>
-              <span className="text-xs text-zinc-500 mt-1">PNG, JPG, WebP, GIF (anche da WhatsApp o fatture)</span>
+              <span className="text-xs text-zinc-500 mt-1">{s.dropHint}</span>
               <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
             </label>
           </div>
@@ -191,14 +311,14 @@ export const QrScannerTool: React.FC = () => {
             )}
 
             <div className="p-3 bg-zinc-900/80 text-xs text-zinc-300 flex items-center justify-between">
-              <span>Punta la fotocamera verso il codice QR</span>
+              <span>{s.point}</span>
               {cameraActive ? (
                 <button onClick={stopCamera} className="text-red-400 font-semibold hover:underline">
-                  Disattiva
+                  {s.off}
                 </button>
               ) : (
                 <button onClick={startCamera} className="text-emerald-400 font-semibold hover:underline">
-                  Riavvia Fotocamera
+                  {s.restart}
                 </button>
               )}
             </div>
@@ -217,9 +337,9 @@ export const QrScannerTool: React.FC = () => {
           <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50/50 p-5 dark:border-emerald-900/60 dark:bg-emerald-950/20">
             <div className="flex items-center justify-between pb-2 border-b border-emerald-200 dark:border-emerald-800/60">
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
-                Contenuto Rilevato:
+                {s.detected}
               </span>
-              <span className="text-xs text-zinc-500">{scanResult.length} caratteri</span>
+              <span className="text-xs text-zinc-500">{scanResult.length} {s.chars}</span>
             </div>
 
             <div className="mt-3 break-all font-mono text-sm text-zinc-900 dark:text-zinc-100">
@@ -232,7 +352,7 @@ export const QrScannerTool: React.FC = () => {
                 className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow transition hover:bg-emerald-700"
               >
                 {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                <span>{copied ? "Copiato!" : "Copia Testo"}</span>
+                <span>{copied ? s.copied : s.copy}</span>
               </button>
 
               {isUrl && (
@@ -243,7 +363,7 @@ export const QrScannerTool: React.FC = () => {
                   className="flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-xs font-bold text-zinc-700 shadow-sm transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                 >
                   <ExternalLink className="h-4 w-4" />
-                  <span>Apri Link</span>
+                  <span>{s.open}</span>
                 </a>
               )}
 
@@ -254,7 +374,7 @@ export const QrScannerTool: React.FC = () => {
                 }}
                 className="ml-auto text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
               >
-                Nuova Scansione
+                {s.again}
               </button>
             </div>
           </div>

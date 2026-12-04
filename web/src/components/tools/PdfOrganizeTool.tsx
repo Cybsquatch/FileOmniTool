@@ -6,6 +6,142 @@ import { PDFDocument } from "pdf-lib";
 import { organizePdfPages } from "@/lib/client-engines/pdf-engine";
 import { formatBytes, sanitizeFileName } from "@/lib/security-guard";
 import { ArrowUp, ArrowDown, Trash2, Copy, Download, CheckCircle2, Loader2, RefreshCw, FileText } from "lucide-react";
+import { useLanguage, type Language } from "@/lib/i18n/context";
+
+const STRINGS: Record<Language, Record<string, string>> = {
+  it: {
+    readErr: "Errore durante la lettura delle pagine PDF.",
+    minOne: "Il documento deve contenere almeno una pagina.",
+    err: "Errore durante il riordino del PDF.",
+    drop: "Trascina qui il file PDF per riordinare, eliminare o duplicare le pagine",
+    analyzing: "Analisi delle pagine in corso...",
+    selectedPages: "pagine selezionate",
+    change: "Cambia file",
+    generating: "Generazione...",
+    save: "Salva nuovo PDF",
+    page: "Pagina",
+    position: "Posizione",
+    before: "Sposta prima",
+    after: "Sposta dopo",
+    duplicate: "Duplica pagina",
+    delete: "Elimina pagina",
+    done: "Pagine riorganizzate con successo!",
+    ready: "Nuovo file pronto",
+    included: "pagine incluse",
+    download: "Scarica nuovo PDF",
+    another: "Riorganizza un altro PDF",
+  },
+  en: {
+    readErr: "Error while reading the PDF pages.",
+    minOne: "The document must contain at least one page.",
+    err: "Error while reordering the PDF.",
+    drop: "Drop the PDF file here to reorder, delete or duplicate pages",
+    analyzing: "Analyzing pages...",
+    selectedPages: "pages selected",
+    change: "Change file",
+    generating: "Generating...",
+    save: "Save new PDF",
+    page: "Page",
+    position: "Position",
+    before: "Move earlier",
+    after: "Move later",
+    duplicate: "Duplicate page",
+    delete: "Delete page",
+    done: "Pages reorganized successfully!",
+    ready: "New file ready",
+    included: "pages included",
+    download: "Download new PDF",
+    another: "Reorganize another PDF",
+  },
+  es: {
+    readErr: "Error al leer las páginas del PDF.",
+    minOne: "El documento debe contener al menos una página.",
+    err: "Error al reordenar el PDF.",
+    drop: "Arrastra aquí el archivo PDF para reordenar, eliminar o duplicar páginas",
+    analyzing: "Analizando las páginas...",
+    selectedPages: "páginas seleccionadas",
+    change: "Cambiar archivo",
+    generating: "Generando...",
+    save: "Guardar nuevo PDF",
+    page: "Página",
+    position: "Posición",
+    before: "Mover antes",
+    after: "Mover después",
+    duplicate: "Duplicar página",
+    delete: "Eliminar página",
+    done: "¡Páginas reorganizadas con éxito!",
+    ready: "Nuevo archivo listo",
+    included: "páginas incluidas",
+    download: "Descargar nuevo PDF",
+    another: "Reorganizar otro PDF",
+  },
+  fr: {
+    readErr: "Erreur lors de la lecture des pages du PDF.",
+    minOne: "Le document doit contenir au moins une page.",
+    err: "Erreur lors de la réorganisation du PDF.",
+    drop: "Déposez ici le fichier PDF pour réorganiser, supprimer ou dupliquer des pages",
+    analyzing: "Analyse des pages en cours...",
+    selectedPages: "pages sélectionnées",
+    change: "Changer de fichier",
+    generating: "Génération...",
+    save: "Enregistrer le nouveau PDF",
+    page: "Page",
+    position: "Position",
+    before: "Déplacer avant",
+    after: "Déplacer après",
+    duplicate: "Dupliquer la page",
+    delete: "Supprimer la page",
+    done: "Pages réorganisées avec succès !",
+    ready: "Nouveau fichier prêt",
+    included: "pages incluses",
+    download: "Télécharger le nouveau PDF",
+    another: "Réorganiser un autre PDF",
+  },
+  de: {
+    readErr: "Fehler beim Lesen der PDF-Seiten.",
+    minOne: "Das Dokument muss mindestens eine Seite enthalten.",
+    err: "Fehler beim Neuordnen des PDFs.",
+    drop: "PDF-Datei hierher ziehen, um Seiten neu anzuordnen, zu löschen oder zu duplizieren",
+    analyzing: "Seiten werden analysiert...",
+    selectedPages: "Seiten ausgewählt",
+    change: "Datei ändern",
+    generating: "Wird erstellt...",
+    save: "Neues PDF speichern",
+    page: "Seite",
+    position: "Position",
+    before: "Nach vorne",
+    after: "Nach hinten",
+    duplicate: "Seite duplizieren",
+    delete: "Seite löschen",
+    done: "Seiten erfolgreich neu angeordnet!",
+    ready: "Neue Datei bereit",
+    included: "Seiten enthalten",
+    download: "Neues PDF herunterladen",
+    another: "Weiteres PDF neu anordnen",
+  },
+  pt: {
+    readErr: "Erro ao ler as páginas do PDF.",
+    minOne: "O documento deve conter pelo menos uma página.",
+    err: "Erro ao reordenar o PDF.",
+    drop: "Arraste aqui o arquivo PDF para reordenar, excluir ou duplicar páginas",
+    analyzing: "Analisando as páginas...",
+    selectedPages: "páginas selecionadas",
+    change: "Trocar arquivo",
+    generating: "Gerando...",
+    save: "Salvar novo PDF",
+    page: "Página",
+    position: "Posição",
+    before: "Mover para antes",
+    after: "Mover para depois",
+    duplicate: "Duplicar página",
+    delete: "Excluir página",
+    done: "Páginas reorganizadas com sucesso!",
+    ready: "Novo arquivo pronto",
+    included: "páginas incluídas",
+    download: "Baixar novo PDF",
+    another: "Reorganizar outro PDF",
+  },
+};
 
 interface PageItem {
   id: string;
@@ -14,6 +150,8 @@ interface PageItem {
 }
 
 export const PdfOrganizeTool: React.FC = () => {
+  const { language } = useLanguage();
+  const s = STRINGS[language] ?? STRINGS.en;
   const [file, setFile] = useState<File | null>(null);
   const [pages, setPages] = useState<PageItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -42,7 +180,7 @@ export const PdfOrganizeTool: React.FC = () => {
 
       setPages(items);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Errore durante la lettura delle pagine PDF.";
+      const msg = err instanceof Error ? err.message : s.readErr;
       setError(msg);
     } finally {
       setLoading(false);
@@ -62,7 +200,7 @@ export const PdfOrganizeTool: React.FC = () => {
 
   const removePage = (index: number) => {
     if (pages.length <= 1) {
-      setError("Il documento deve contenere almeno una pagina.");
+      setError(s.minOne);
       return;
     }
     const updated = pages.filter((_, i) => i !== index);
@@ -96,7 +234,7 @@ export const PdfOrganizeTool: React.FC = () => {
       setDownloadUrl(url);
       setResultSize(blob.size);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Errore durante il riordino del PDF.";
+      const msg = err instanceof Error ? err.message : s.err;
       setError(msg);
     } finally {
       setProcessing(false);
@@ -120,12 +258,12 @@ export const PdfOrganizeTool: React.FC = () => {
             <Dropzone
               onFilesSelected={handleFilesSelected}
               accept="application/pdf,.pdf"
-              helperText="Trascina qui il file PDF per riordinare, eliminare o duplicare le pagine"
+              helperText={s.drop}
             />
           ) : loading ? (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-zinc-200 bg-white p-12 dark:border-zinc-800 dark:bg-zinc-900">
               <Loader2 className="h-8 w-8 animate-spin text-emerald-600" />
-              <p className="mt-4 font-semibold text-zinc-900 dark:text-white">Analisi delle pagine in corso...</p>
+              <p className="mt-4 font-semibold text-zinc-900 dark:text-white">{s.analyzing}</p>
             </div>
           ) : (
             <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -133,7 +271,7 @@ export const PdfOrganizeTool: React.FC = () => {
                 <div>
                   <h3 className="font-semibold text-zinc-900 dark:text-white">{file.name}</h3>
                   <p className="text-xs text-zinc-500">
-                    {formatBytes(file.size)} • {pages.length} pagine selezionate
+                    {formatBytes(file.size)} • {pages.length} {s.selectedPages}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
@@ -141,7 +279,7 @@ export const PdfOrganizeTool: React.FC = () => {
                     onClick={resetAll}
                     className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
                   >
-                    Cambia File
+                    {s.change}
                   </button>
                   <button
                     onClick={handleSave}
@@ -151,12 +289,12 @@ export const PdfOrganizeTool: React.FC = () => {
                     {processing ? (
                       <>
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        <span>Generazione...</span>
+                        <span>{s.generating}</span>
                       </>
                     ) : (
                       <>
                         <Download className="h-3.5 w-3.5" />
-                        <span>Salva Nuovo PDF</span>
+                        <span>{s.save}</span>
                       </>
                     )}
                   </button>
@@ -178,16 +316,16 @@ export const PdfOrganizeTool: React.FC = () => {
                     <div className="flex h-28 w-full flex-col items-center justify-center rounded-lg border border-dashed border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-900">
                       <FileText className="h-7 w-7 text-zinc-400" />
                       <span className="mt-1 text-xs font-bold text-zinc-700 dark:text-zinc-300">
-                        Pagina {page.label}
+                        {s.page} {page.label}
                       </span>
-                      <span className="text-[10px] text-zinc-400">Posizione #{index + 1}</span>
+                      <span className="text-[10px] text-zinc-400">{s.position} #{index + 1}</span>
                     </div>
 
                     <div className="mt-3 flex w-full items-center justify-between gap-1 pt-1">
                       <button
                         onClick={() => movePage(index, "up")}
                         disabled={index === 0}
-                        title="Sposta prima"
+                        title={s.before}
                         className="rounded p-1 text-zinc-500 hover:bg-zinc-200 disabled:opacity-30 dark:hover:bg-zinc-800"
                       >
                         <ArrowUp className="h-3.5 w-3.5" />
@@ -196,7 +334,7 @@ export const PdfOrganizeTool: React.FC = () => {
                       <button
                         onClick={() => movePage(index, "down")}
                         disabled={index === pages.length - 1}
-                        title="Sposta dopo"
+                        title={s.after}
                         className="rounded p-1 text-zinc-500 hover:bg-zinc-200 disabled:opacity-30 dark:hover:bg-zinc-800"
                       >
                         <ArrowDown className="h-3.5 w-3.5" />
@@ -204,7 +342,7 @@ export const PdfOrganizeTool: React.FC = () => {
 
                       <button
                         onClick={() => duplicatePage(index)}
-                        title="Duplica pagina"
+                        title={s.duplicate}
                         className="rounded p-1 text-zinc-500 hover:bg-zinc-200 dark:hover:bg-zinc-800"
                       >
                         <Copy className="h-3.5 w-3.5" />
@@ -212,7 +350,7 @@ export const PdfOrganizeTool: React.FC = () => {
 
                       <button
                         onClick={() => removePage(index)}
-                        title="Elimina pagina"
+                        title={s.delete}
                         className="rounded p-1 text-red-500 hover:bg-red-100 dark:hover:bg-red-950/50"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -230,10 +368,10 @@ export const PdfOrganizeTool: React.FC = () => {
             <CheckCircle2 className="h-6 w-6" />
           </div>
           <h3 className="mt-4 text-xl font-bold text-zinc-900 dark:text-white">
-            Pagine Riorganizzate con Successo!
+            {s.done}
           </h3>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-            Nuovo file pronto • {pages.length} pagine incluse • {resultSize ? formatBytes(resultSize) : ""}
+            {s.ready} • {pages.length} {s.included} • {resultSize ? formatBytes(resultSize) : ""}
           </p>
 
           <div className="mt-6 flex flex-wrap justify-center gap-4">
@@ -243,14 +381,14 @@ export const PdfOrganizeTool: React.FC = () => {
               className="flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white shadow-md hover:bg-emerald-500"
             >
               <Download className="h-4 w-4" />
-              <span>Scarica Nuovo PDF</span>
+              <span>{s.download}</span>
             </a>
             <button
               onClick={resetAll}
               className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-5 py-3 font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               <RefreshCw className="h-4 w-4" />
-              <span>Riorganizza un Altro PDF</span>
+              <span>{s.another}</span>
             </button>
           </div>
         </div>
