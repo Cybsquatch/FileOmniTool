@@ -631,7 +631,7 @@ Paying hundreds of dollars every year just to merge two pages or rotate an upsid
     slug: "exif-metadata-privacy-guide",
     category: "privacy",
     datePublished: "2026-10-13",
-    dateModified: "2026-11-08",
+    dateModified: "2026-12-18",
     readTime: "6 min",
     author: "Cybsquatch",
     authorRole: AUTHOR_ROLE,
