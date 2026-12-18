@@ -34,11 +34,11 @@ function hashBlock(block) {
 // Splits a registry file into one block per article, starting at each top-level `slug:` key
 function splitArticles(content) {
   const starts = [...content.matchAll(/\n {4}slug:\s*"([^"]+)"/g)];
-  return starts.map((m, i) => ({
-    slug: m[1],
-    start: m.index,
-    end: i + 1 < starts.length ? starts[i + 1].index : content.length,
-  }));
+  return starts.map((m) => {
+    // Stop at the brace that closes the article: the code after the last one is not content
+    const close = content.slice(m.index).search(/\n {2}\}/);
+    return { slug: m[1], start: m.index, end: close < 0 ? content.length : m.index + close };
+  });
 }
 
 function writeOutput(key, value) {
