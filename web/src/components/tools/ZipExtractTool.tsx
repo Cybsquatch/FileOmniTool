@@ -17,8 +17,48 @@ const DROP_TEXT: Record<string, string> = {
 };
 import { ArchiveRestore, Download, File, Loader2, RefreshCw } from "lucide-react";
 
+const UI: Record<string, [string, string, string, string]> = {
+  "it": [
+    "Estrazione in corso...",
+    "File trovati",
+    "Scarica",
+    "Altro archivio"
+  ],
+  "en": [
+    "Extracting...",
+    "Files found",
+    "Download",
+    "Another archive"
+  ],
+  "es": [
+    "Extrayendo...",
+    "Archivos encontrados",
+    "Descargar",
+    "Otro archivo"
+  ],
+  "fr": [
+    "Extraction en cours...",
+    "Fichiers trouvés",
+    "Télécharger",
+    "Autre archive"
+  ],
+  "de": [
+    "Wird entpackt...",
+    "Gefundene Dateien",
+    "Herunterladen",
+    "Weiteres Archiv"
+  ],
+  "pt": [
+    "Extraindo...",
+    "Arquivos encontrados",
+    "Baixar",
+    "Outro arquivo"
+  ]
+} as Record<string, [string, string, string, string]>;
+
 export const ZipExtractTool: React.FC = () => {
   const { language } = useLanguage();
+  const [working, found, download, another] = UI[language] ?? UI.en;
   const [zipFile, setZipFile] = useState<File | null>(null);
   const [extractedFiles, setExtractedFiles] = useState<ExtractedFile[]>([]);
   const [processing, setProcessing] = useState(false);
@@ -90,7 +130,7 @@ export const ZipExtractTool: React.FC = () => {
                 className="inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
               >
                 <RefreshCw className="h-3 w-3" />
-                <span>Altro archivio</span>
+                <span>{another}</span>
               </button>
             </div>
 
@@ -98,7 +138,7 @@ export const ZipExtractTool: React.FC = () => {
               <div className="flex flex-col items-center justify-center py-10">
                 <Loader2 className="h-8 w-8 animate-spin text-amber-600" />
                 <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
-                  Decompressione sicura in corso nella memoria del browser...
+                  {working}
                 </p>
               </div>
             )}
@@ -112,8 +152,7 @@ export const ZipExtractTool: React.FC = () => {
             {!processing && extractedFiles.length > 0 && (
               <div className="mt-5">
                 <div className="flex items-center justify-between pb-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                  <span>File Trovati ({extractedFiles.length})</span>
-                  <span>Scarica singolarmente</span>
+                  <span>{found} ({extractedFiles.length})</span>
                 </div>
 
                 <ul className="divide-y divide-zinc-100 overflow-hidden rounded-xl border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
@@ -134,7 +173,7 @@ export const ZipExtractTool: React.FC = () => {
                         className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 shadow-sm border border-zinc-200 hover:bg-zinc-50 active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                       >
                         <Download className="h-3 w-3" />
-                        <span>Scarica</span>
+                        <span>{download}</span>
                       </button>
                     </li>
                   ))}

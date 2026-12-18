@@ -13,6 +13,18 @@ const copies = [
   ["node_modules/pdfjs-dist/wasm", "pdfjs/wasm"],
   ["node_modules/libarchive.js/dist/worker-bundle.js", "libarchive/worker-bundle.js"],
   ["node_modules/libarchive.js/dist/libarchive.wasm", "libarchive/libarchive.wasm"],
+  ["node_modules/@neslinesli93/qpdf-wasm/dist/qpdf.js", "qpdf/qpdf.js"],
+  ["node_modules/@neslinesli93/qpdf-wasm/dist/qpdf.wasm", "qpdf/qpdf.wasm"],
+  ["node_modules/tesseract.js/dist/worker.min.js", "tesseract/worker.min.js"],
+  // The OCR worker picks one of these according to the CPU features it finds
+  ...["lstm", "simd-lstm", "relaxedsimd-lstm"].map((v) => [
+    `node_modules/tesseract.js-core/tesseract-core-${v}.wasm.js`,
+    `tesseract/tesseract-core-${v}.wasm.js`,
+  ]),
+  ...["ita", "eng", "spa", "fra", "deu", "por"].map((l) => [
+    `node_modules/@tesseract.js-data/${l}/4.0.0_best_int/${l}.traineddata.gz`,
+    `tesseract/lang/${l}.traineddata.gz`,
+  ]),
 ];
 
 for (const [from, to] of copies) {

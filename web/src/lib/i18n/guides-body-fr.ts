@@ -1004,17 +1004,17 @@ export const GUIDES_BODY_FR: GuideBodyTranslations = {
   },
   "how-to-protect-pdf-with-password-aes256": {
     metaTitle: "Protéger un PDF par mot de passe gratuitement (AES-256) | FileOmniTool",
-    metaDescription: "Chiffrez et protégez vos PDF par mot de passe dans la mémoire du navigateur avec WebCrypto AES-GCM. Aucun envoi vers le cloud.",
+    metaDescription: "Protégez un PDF par mot de passe avec un chiffrement AES-256 dans votre navigateur : il s'ouvre dans tout lecteur PDF. Gratuit et sans envoi.",
     seoKeyword: "protéger pdf mot de passe en ligne gratuit sans téléversement",
-    intro: "L'e-mail n'est pas chiffré par nature : envoyer avis d'imposition, coordonnées bancaires ou contrats en pièce jointe PDF non protégée expose votre vie privée à une interception. Les services en ligne classiques vous demandent d'envoyer le fichier sur leurs serveurs, ce qui annule l'intérêt pour la confidentialité. FileOmniTool chiffre le document dans la mémoire de votre ordinateur avec WebCrypto.",
-    deepDive: "Grâce au moteur WebCrypto SubtleCrypto natif du navigateur, nous dérivons une clé AES de 256 bits à partir de votre mot de passe via PBKDF2 avec 100 000 itérations et un sel aléatoire. Le contenu est chiffré en AES-GCM authentifié : sans votre mot de passe, même un supercalculateur ne peut pas le déchiffrer.",
+    intro: "L'e-mail n'est pas chiffré par nature : envoyer avis d'imposition, coordonnées bancaires ou contrats en pièce jointe PDF non protégée expose votre vie privée à une interception. Les services en ligne classiques vous demandent d'envoyer le fichier sur leurs serveurs, ce qui annule l'intérêt pour la confidentialité. FileOmniTool chiffre le document dans la mémoire de votre ordinateur.",
+    deepDive: "Le PDF est chiffré en AES-256, la protection la plus forte prévue par la norme PDF (PDF 2.0), avec le programme open source qpdf compilé en WebAssembly. Le résultat est un PDF normal : tout lecteur à jour demande le mot de passe avant d'afficher le contenu. Le vrai point faible est le mot de passe : choisissez-en un long et transmettez-le par un autre canal que le fichier.",
     steps: [
       ["Importez le PDF", "Déposez votre document PDF dans la zone de chiffrement."],
       ["Définissez le mot de passe", "Saisissez la phrase secrète de votre choix."],
-      ["Téléchargez le fichier protégé", "Enregistrez le conteneur chiffré en AES-256."],
+      ["Téléchargez le fichier protégé", "Enregistrez le PDF, désormais protégé par mot de passe."],
     ],
     faq: [
-      ["Comment le destinataire peut-il déchiffrer le fichier ?", "Il peut utiliser ce même outil gratuit de FileOmniTool en mode « Déchiffrer », saisir le mot de passe que vous lui avez transmis et récupérer instantanément le PDF original."],
+      ["Comment le destinataire peut-il déchiffrer le fichier ?", "Il l'ouvre avec n'importe quel lecteur PDF (Acrobat, navigateur, téléphone) et saisit le mot de passe que vous lui avez transmis. Aucun autre logiciel n'est nécessaire."],
       ["Et si j'oublie le mot de passe ?", "Avec un vrai chiffrement AES-256, il n'existe aucune porte dérobée ni clé maîtresse. Conservez votre mot de passe en lieu sûr."],
     ],
   },

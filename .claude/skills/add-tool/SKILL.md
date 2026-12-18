@@ -8,7 +8,7 @@ description: Add a new in-browser tool to FileOmniTool (registry entry in 6 lang
 Locate code with `graphify query`/`explain` first. Never read `tools-registry*.ts` whole: grep an existing tool's id and read only its entry as a template.
 
 1. **Check it is new.** `grep -rn 'id: "<new-id>"' web/src/lib/tools-registry*.ts`. Search the registry for a near-duplicate too; extending an existing tool beats adding a thin copy.
-2. **Registry entry.** Append to `WAVE4_TOOLS` in `web/src/lib/tools-registry-wave4.ts`, copying the shape of the closest existing entry: `id`, `category` (`pdf | image | audio | archive | text`), `iconName` (lucide), `acceptedMime`, and `title`, `description`, `seoKeyword`, `metaTitle`, `metaDescription`, `instructions` and `faq` in **all 6 locales** (it, en, es, fr, de, pt). Write the copy for real people searching in each country. No invented stats or ratings.
+2. **Registry entry.** Append a `build(...)` call to `WAVE5_TOOLS` in `web/src/lib/tools-registry-wave5.ts` (text grouped by language). Fields to cover: `id`, `category` (`pdf | image | audio | archive | text`), `iconName` (lucide), `acceptedMime`, and `title`, `description`, `seoKeyword`, `metaTitle`, `metaDescription`, `instructions` and `faq` in **all 6 locales** (it, en, es, fr, de, pt). Write the copy for real people searching in each country. No invented stats or ratings.
 3. **Engine.** Put heavy logic in `web/src/lib/client-engines/<name>-engine.ts`. Load any big library with dynamic `import()` so it ships only on that page. Use no network calls with file data and no CDN-loaded WASM; bundle it.
 4. **Component.** Create `web/src/components/tools/<Name>Tool.tsx`, modelled on `PdfCompressTool.tsx`:
    - use the shared `Dropzone`;

@@ -4,6 +4,7 @@ import { AUTHOR_ROLE } from "./articles-author";
 import { WAVE2_ARTICLES } from "./articles-wave2";
 import { WAVE3_ARTICLES } from "./articles-wave3";
 import { WAVE4_ARTICLES } from "./articles-wave4";
+import { WAVE5_ARTICLES } from "./articles-wave5";
 import { ARTICLE_TRANSLATIONS } from "./i18n/articles-translations";
 
 export interface ArticleSection {
@@ -788,7 +789,7 @@ function withTranslations(article: ArticleItem): ArticleItem {
   return { ...article, sections, keyTakeaways };
 }
 
-export const ARTICLES_REGISTRY: ArticleItem[] = [...BASE_ARTICLES, ...WAVE2_ARTICLES, ...WAVE3_ARTICLES, ...WAVE4_ARTICLES].map(withTranslations);
+export const ARTICLES_REGISTRY: ArticleItem[] = [...BASE_ARTICLES, ...WAVE2_ARTICLES, ...WAVE3_ARTICLES, ...WAVE4_ARTICLES, ...WAVE5_ARTICLES].map(withTranslations);
 
 /** Locales in which the whole article body is written (only these are indexed). */
 export function getArticleLocales(article: ArticleItem): Language[] {

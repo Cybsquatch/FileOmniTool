@@ -1004,17 +1004,17 @@ export const GUIDES_BODY_DE: GuideBodyTranslations = {
   },
   "how-to-protect-pdf-with-password-aes256": {
     metaTitle: "PDF kostenlos mit Passwort schützen (AES-256) | FileOmniTool",
-    metaDescription: "PDF-Dokumente mit WebCrypto AES-GCM lokal im Browser-Speicher verschlüsseln und mit Passwort schützen. Ganz ohne Cloud-Upload.",
+    metaDescription: "PDF mit Passwort und AES-256-Verschlüsselung im Browser schützen: Es öffnet sich in jedem PDF-Programm. Kostenlos und ohne Upload.",
     seoKeyword: "pdf mit passwort schützen online kostenlos ohne upload",
-    intro: "E-Mails sind von Haus aus unverschlüsselt: Wer Steuerbescheide, Bankdaten oder Verträge als ungeschützte PDF-Anhänge verschickt, riskiert, dass Dritte mitlesen. Klassische Online-Dienste verlangen, dass Sie die Datei auf ihre Server laden – damit ist der Datenschutz dahin. FileOmniTool verschlüsselt das Dokument mit WebCrypto im Arbeitsspeicher Ihres Computers.",
-    deepDive: "Mit der nativen WebCrypto-Engine SubtleCrypto des Browsers leiten wir aus Ihrem Passwort per PBKDF2 mit 100.000 Iterationen und zufälligem Salt einen 256-Bit-AES-Schlüssel ab. Der Inhalt wird mit authentifiziertem AES-GCM verschlüsselt – ohne Ihr Passwort kann ihn selbst ein Supercomputer nicht entschlüsseln.",
+    intro: "E-Mails sind von Haus aus unverschlüsselt: Wer Steuerbescheide, Bankdaten oder Verträge als ungeschützte PDF-Anhänge verschickt, riskiert, dass Dritte mitlesen. Klassische Online-Dienste verlangen, dass Sie die Datei auf ihre Server laden – damit ist der Datenschutz dahin. FileOmniTool verschlüsselt das Dokument im Arbeitsspeicher Ihres Computers.",
+    deepDive: "Das PDF wird mit AES-256 verschlüsselt, dem stärksten Schutz des PDF-Standards (PDF 2.0), mit dem Open-Source-Programm qpdf in WebAssembly. Das Ergebnis ist ein normales PDF: Jedes aktuelle Programm fragt vor dem Anzeigen nach dem Passwort. Der eigentliche Schwachpunkt ist das Passwort: Wählen Sie ein langes und übermitteln Sie es auf einem anderen Weg als die Datei.",
     steps: [
       ["PDF hochladen", "Legen Sie Ihr PDF-Dokument im Verschlüsselungsfeld ab."],
       ["Geheimes Passwort festlegen", "Geben Sie Ihr eigenes Passwort ein."],
-      ["Geschützte Datei herunterladen", "Speichern Sie den AES-256-verschlüsselten Container."],
+      ["Geschützte Datei herunterladen", "Speichern Sie das jetzt passwortgeschützte PDF."],
     ],
     faq: [
-      ["Wie entschlüsselt der Empfänger die Datei?", "Er nutzt dasselbe kostenlose Tool von FileOmniTool im Modus „Entschlüsseln“, gibt das mitgeteilte Passwort ein und erhält sofort die Original-PDF."],
+      ["Wie entschlüsselt der Empfänger die Datei?", "Er öffnet es mit jedem PDF-Programm (Acrobat, Browser, Smartphone) und gibt das mitgeteilte Passwort ein. Weitere Software ist nicht nötig."],
       ["Was, wenn ich das Passwort vergesse?", "Bei echter AES-256-Verschlüsselung gibt es keine Hintertür und keinen Generalschlüssel. Bewahren Sie Ihr Passwort sicher auf."],
     ],
   },

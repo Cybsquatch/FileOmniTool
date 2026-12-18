@@ -477,7 +477,7 @@ export const WAVE3_GUIDES: GuideArticle[] = [
       it: "Come Mettere la Password a un PDF Gratis (AES-256) | FileOmniTool",
     },
     metaDescription: {
-      en: "Encrypt and password protect PDF documents locally in browser RAM using WebCrypto AES-GCM. Zero cloud uploads.",
+      en: "Encrypt and password protect PDF documents locally in browser RAM with AES-256. The result opens in any PDF reader. No uploads.",
       it: "Cifra file PDF con password sicura prima di inviarli. Elaborazione 100% in locale senza caricamento su server esterni.",
     },
     seoKeyword: {
@@ -502,25 +502,25 @@ export const WAVE3_GUIDES: GuideArticle[] = [
       {
         title: { en: "Download Protected File", it: "Scarica il file cifrato" },
         description: {
-          en: "Save the AES-256 encrypted container file.",
+          en: "Save the password-protected PDF.",
           it: "Scarica il file protetto pronto per essere allegato a qualsiasi email in sicurezza.",
         },
       },
     ],
     intro: {
-      en: "Email is inherently unencrypted: sending tax returns, bank details, or legal agreements as plain PDF attachments exposes your personal life to data interception. Traditional online PDF lockers ask you to upload the file to their cloud servers, defeating the purpose of privacy. FileOmniTool encrypts the document inside your computer's RAM with WebCrypto.",
+      en: "Email is inherently unencrypted: sending tax returns, bank details, or legal agreements as plain PDF attachments exposes your personal life to data interception. Traditional online PDF lockers ask you to upload the file to their cloud servers, defeating the purpose of privacy. FileOmniTool encrypts the document inside your computer's RAM instead.",
       it: "La posta elettronica tradizionale non è sicura: quando invii fatture con codice fiscale, dichiarazioni dei redditi, referti medici o contratti firmati come normali allegati PDF, chiunque intercetti la comunicazione può leggerli senza fatica. Molti siti web promettono di mettere la password al tuo PDF, ma per farlo ti chiedono di caricare il tuo documento riservato sui loro server cloud... un paradosso totale per la sicurezza! Con FileOmniTool la cifratura avviene direttamente dentro il tuo browser, con lo standard crittografico militare AES-256.",
     },
     deepDive: {
-      en: "Using the browser's native WebCrypto SubtleCrypto engine, we derive a 256-bit AES key from your password using PBKDF2 with 100,000 hashing rounds and random salt. The payload is encrypted with authenticated AES-GCM, ensuring that even a supercomputer cannot decipher it without your password.",
-      it: "Dal punto di vista tecnico utilizziamo l'algoritmo PBKDF2 (Password-Based Key Derivation Function 2) con ben 100.000 iterazioni crittografiche e salt casuale per ricavare una chiave AES a 256 bit in modalità GCM (Galois/Counter Mode). Questo garantisce sia la segretezza assoluta del contenuto, sia la protezione da manomissioni del file.",
+      en: "The PDF is encrypted with AES-256, the strongest protection defined by the PDF standard (PDF 2.0), using the open-source program qpdf compiled to WebAssembly. The result is a normal PDF: any up-to-date reader asks for the password before showing the content. The real weak point is the password itself: choose a long one and send it through a different channel from the file.",
+      it: "Il PDF viene cifrato con AES-256, la protezione più forte prevista dallo standard PDF (PDF 2.0), usando il programma open source qpdf compilato in WebAssembly. Il risultato è un normale PDF: qualsiasi lettore aggiornato chiede la password prima di mostrare il contenuto. Il vero punto debole è la password: sceglila lunga e comunicala con un canale diverso da quello usato per il file.",
     },
     faq: [
       {
         question: { en: "How can the recipient decrypt the file?", it: "Come farà il destinatario ad aprire il documento?" },
         answer: {
-          en: "They can use the same free tool on FileOmniTool in 'Decrypt' mode, enter the password you shared, and unlock the original PDF instantly.",
-          it: "Potrà usare questo stesso strumento gratuito su FileOmniTool in modalità 'Sblocca PDF', inserire la password che gli avrai comunicato (es. via WhatsApp o a voce) e salvare il PDF originale in un clic.",
+          en: "They open it in any PDF reader (Acrobat, a browser, their phone) and type the password you shared. No extra software is needed.",
+          it: "Lo apre con qualsiasi lettore PDF (Acrobat, il browser, il telefono) e scrive la password che gli hai comunicato. Non servono altri programmi.",
         },
       },
       {

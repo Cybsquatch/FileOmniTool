@@ -4,6 +4,7 @@ import { WAVE4_TOOLS } from "./tools-registry-wave4";
 import { TOOLS_TRANSLATIONS } from "./i18n/tools-translations";
 import { TOOL_SEO_OVERRIDES } from "./tool-seo-overrides";
 import { CONVERSION_TOOLS } from "./tools-registry-conversions";
+import { WAVE5_TOOLS } from "./tools-registry-wave5";
 
 export interface ToolFaq {
   question: string;
@@ -2094,6 +2095,7 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
   ...NEW_VIRAL_TOOLS,
   ...WAVE4_TOOLS,
   ...CONVERSION_TOOLS,
+  ...WAVE5_TOOLS,
 ].map((tool) => {
   const trans = TOOLS_TRANSLATIONS[tool.id];
   const merged: ToolDefinition = trans

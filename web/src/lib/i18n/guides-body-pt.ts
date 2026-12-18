@@ -1004,17 +1004,17 @@ export const GUIDES_BODY_PT: GuideBodyTranslations = {
   },
   "how-to-protect-pdf-with-password-aes256": {
     metaTitle: "Proteger PDF com senha grátis (AES-256) | FileOmniTool",
-    metaDescription: "Criptografe e proteja PDFs com senha localmente na RAM do navegador com WebCrypto AES-GCM. Sem upload para a nuvem.",
+    metaDescription: "Coloque senha em um PDF com criptografia AES-256 no navegador: ele abre em qualquer leitor de PDF. Grátis e sem enviar o arquivo.",
     seoKeyword: "proteger pdf com senha online grátis sem upload",
-    intro: "O e-mail não é criptografado por natureza: enviar declarações de imposto de renda, dados bancários ou contratos como anexos PDF sem proteção expõe sua vida privada a interceptações. Os serviços online tradicionais pedem que você envie o arquivo para os servidores deles, o que anula a privacidade. O FileOmniTool criptografa o documento na RAM do seu computador com WebCrypto.",
-    deepDive: "Com o mecanismo WebCrypto SubtleCrypto nativo do navegador, derivamos uma chave AES de 256 bits a partir da sua senha usando PBKDF2 com 100.000 iterações e salt aleatório. O conteúdo é criptografado com AES-GCM autenticado, de modo que nem um supercomputador consegue decifrá-lo sem a sua senha.",
+    intro: "O e-mail não é criptografado por natureza: enviar declarações de imposto de renda, dados bancários ou contratos como anexos PDF sem proteção expõe sua vida privada a interceptações. Os serviços online tradicionais pedem que você envie o arquivo para os servidores deles, o que anula a privacidade. O FileOmniTool criptografa o documento na memória do seu computador.",
+    deepDive: "O PDF é criptografado com AES-256, a proteção mais forte prevista no padrão PDF (PDF 2.0), usando o programa de código aberto qpdf compilado em WebAssembly. O resultado é um PDF normal: qualquer leitor atualizado pede a senha antes de mostrar o conteúdo. O ponto fraco é a própria senha: escolha uma longa e envie-a por um canal diferente do arquivo.",
     steps: [
       ["Envie o PDF", "Solte seu documento PDF na caixa de criptografia."],
       ["Defina a senha", "Digite a senha que você escolher."],
-      ["Baixe o arquivo protegido", "Salve o contêiner criptografado com AES-256."],
+      ["Baixe o arquivo protegido", "Salve o PDF, agora protegido com senha."],
     ],
     faq: [
-      ["Como o destinatário descriptografa o arquivo?", "Ele pode usar esta mesma ferramenta gratuita do FileOmniTool no modo “Descriptografar”, digitar a senha que você passou e recuperar o PDF original na hora."],
+      ["Como o destinatário descriptografa o arquivo?", "Ele abre em qualquer leitor de PDF (Acrobat, navegador, celular) e digita a senha que você informou. Não precisa de outro programa."],
       ["E se eu esquecer a senha?", "Com uma criptografia AES-256 de verdade, não existem portas dos fundos nem chaves mestras. Guarde sua senha em local seguro."],
     ],
   },

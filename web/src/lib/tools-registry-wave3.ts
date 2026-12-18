@@ -376,19 +376,19 @@ export const WAVE3_TOOLS: ToolDefinition[] = [
       en: [
         "Drop the PDF file to encrypt.",
         "Choose a strong password for decryption.",
-        "Download the encrypted document container."
+        "Download the PDF: it opens with the password in any PDF reader."
       ],
       it: [
         "Trascina il documento PDF da proteggere.",
         "Scegli una password robusta per la cifratura.",
-        "Scarica il file protetto con cifratura a 256 bit."
+        "Scarica il PDF: si apre con la password in qualsiasi lettore PDF."
       ]
     },
     faq: {
       en: [
         {
           question: "Can FileOmniTool read my password or file?",
-          answer: "Never. All cryptography executes in local browser RAM via WebCrypto PBKDF2 and AES-GCM."
+          answer: "Never. The PDF is encrypted in your browser with qpdf (AES-256); file and password never leave your device."
         }
       ],
       it: [

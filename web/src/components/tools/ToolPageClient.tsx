@@ -92,6 +92,9 @@ import { BackgroundRemoverTool } from "@/components/tools/BackgroundRemoverTool"
 import { PdfToImageTool } from "@/components/tools/PdfToImageTool";
 import { ImageCompressKbTool } from "@/components/tools/ImageCompressKbTool";
 import { PdfWatermarkTool } from "@/components/tools/PdfWatermarkTool";
+import { PassportPhotoTool } from "@/components/tools/PassportPhotoTool";
+import { ImageToTextTool } from "@/components/tools/ImageToTextTool";
+import { AudioJoinerTool } from "@/components/tools/AudioJoinerTool";
 import { getConversion } from "@/lib/tools-registry-conversions";
 import { ComparisonTable } from "@/components/tools/ComparisonTable";
 import { AdBanner } from "@/components/ads/AdBanner";
@@ -292,6 +295,14 @@ export const ToolPageClient: React.FC<ToolPageClientProps> = ({ tool }) => {
         return <ImageCompressKbTool />;
       case "pdf-watermark":
         return <PdfWatermarkTool />;
+      case "passport-photo":
+        return <PassportPhotoTool />;
+      case "image-to-text":
+        return <ImageToTextTool />;
+      case "pdf-unlock":
+        return <PdfEncryptTool key="unlock" defaultMode="decrypt" />;
+      case "audio-joiner":
+        return <AudioJoinerTool />;
       case "background-remover":
         return <BackgroundRemoverTool />;
       case "heic-to-jpg":

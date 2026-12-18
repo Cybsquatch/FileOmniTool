@@ -9,8 +9,8 @@ Privacy-first file tools that run 100% in the browser (https://www.fileomnitool.
 - Use the `/ship` skill for this whole sequence.
 
 ## Map (web/, Next.js 16 App Router; read node_modules/next/dist/docs before using Next APIs)
-- Tools: `src/lib/tools-registry*.ts` (huge, never read whole; grep the tool id). New tools go in `tools-registry-wave4.ts` with all 6 locales. The component lives in `src/components/tools/`, and the `switch` in `ToolPageClient.tsx` picks it. Use the `/add-tool` skill.
-- Articles: `src/lib/articles-registry.ts` and `articles-wave2/3.ts`. Guides: `src/lib/guides-*.ts`.
+- Tools: `src/lib/tools-registry*.ts` (huge, never read whole; grep the tool id). New tools go in `tools-registry-wave5.ts` with all 6 locales. Format-pair pages live in `tools-registry-conversions.ts`, search-driven titles in `tool-seo-overrides.ts`. The component lives in `src/components/tools/`, and the `switch` in `ToolPageClient.tsx` picks it. Use the `/add-tool` skill.
+- Articles: `src/lib/articles-registry.ts` and `articles-wave2..5.ts`. Guides: `src/lib/guides-*.ts`.
 - i18n: `src/lib/i18n/context.tsx` holds the DICTIONARY. Italian is the root locale (`/`); `/en /es /fr /de /pt` live under `[locale]`. Every user-facing string needs all 6 languages.
 - SEO: `src/lib/seo-helpers.ts`, `src/app/sitemap.ts`, the `opengraph-image.tsx` files (shared renderer in `src/lib/og-image.tsx`), and `src/app/llms.txt/route.ts`, which is generated from the registries.
 - Ads: `src/components/ads/AdBanner.tsx`. PWA: `public/sw.js`, `src/app/manifest.ts`, `src/app/open`, `src/lib/pwa/`.

@@ -1004,17 +1004,17 @@ export const GUIDES_BODY_ES: GuideBodyTranslations = {
   },
   "how-to-protect-pdf-with-password-aes256": {
     metaTitle: "Proteger un PDF con contraseña gratis (AES-256) | FileOmniTool",
-    metaDescription: "Cifra y protege con contraseña documentos PDF en la RAM de tu navegador con WebCrypto AES-GCM. Sin subir nada a la nube.",
+    metaDescription: "Pon contraseña a un PDF con cifrado AES-256 en tu navegador: se abre en cualquier lector de PDF. Gratis y sin subir el archivo.",
     seoKeyword: "proteger pdf con contraseña online gratis sin subir",
-    intro: "El correo electrónico no está cifrado de por sí: enviar declaraciones de la renta, datos bancarios o contratos como PDF adjuntos sin protección expone tu vida privada a una posible interceptación. Los servicios online tradicionales te piden subir el archivo a sus servidores, lo que anula la privacidad. FileOmniTool cifra el documento en la RAM de tu ordenador con WebCrypto.",
-    deepDive: "Con el motor WebCrypto SubtleCrypto nativo del navegador, derivamos una clave AES de 256 bits a partir de tu contraseña mediante PBKDF2 con 100 000 iteraciones y sal aleatoria. El contenido se cifra con AES-GCM autenticado, de modo que sin tu contraseña ni siquiera un superordenador puede descifrarlo.",
+    intro: "El correo electrónico no está cifrado de por sí: enviar declaraciones de la renta, datos bancarios o contratos como PDF adjuntos sin protección expone tu vida privada a una posible interceptación. Los servicios online tradicionales te piden subir el archivo a sus servidores, lo que anula la privacidad. FileOmniTool cifra el documento en la memoria de tu ordenador.",
+    deepDive: "El PDF se cifra con AES-256, la protección más fuerte que define el estándar PDF (PDF 2.0), con el programa de código abierto qpdf compilado en WebAssembly. El resultado es un PDF normal: cualquier lector actualizado pide la contraseña antes de mostrar el contenido. El punto débil es la propia contraseña: elige una larga y envíala por un canal distinto al del archivo.",
     steps: [
       ["Carga el PDF", "Suelta tu documento PDF en el recuadro de cifrado."],
       ["Define la contraseña", "Introduce la contraseña que elijas."],
-      ["Descarga el archivo protegido", "Guarda el contenedor cifrado con AES-256."],
+      ["Descarga el archivo protegido", "Guarda el PDF, ya protegido con contraseña."],
     ],
     faq: [
-      ["¿Cómo descifra el archivo quien lo recibe?", "Puede usar esta misma herramienta gratuita de FileOmniTool en modo “Descifrar”, introducir la contraseña que le hayas dado y recuperar el PDF original al instante."],
+      ["¿Cómo descifra el archivo quien lo recibe?", "Lo abre con cualquier lector de PDF (Acrobat, el navegador, el móvil) y escribe la contraseña que le has dado. No hace falta ningún otro programa."],
       ["¿Y si olvido la contraseña?", "Con un cifrado AES-256 real no hay puertas traseras ni claves maestras. Guarda tu contraseña en un lugar seguro."],
     ],
   },
